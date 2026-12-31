@@ -1,0 +1,324 @@
+package com.qnfc.applet;
+
+import javacard.framework.APDU;
+import javacard.framework.Applet;
+import javacard.framework.ISO7816;
+import javacard.framework.ISOException;
+import javacard.framework.JCSystem;
+import javacard.framework.Util;
+
+/**
+ * qNFC Main Applet — Solana-first post-quantum NFC smart card.
+ *
+ * Handles APDU dispatch for key generation, hybrid Ed25519 + ML-DSA-44
+ * signing of Solana transactions, PIN management, and attestation.
+ *
+ * AID: A0 00 00 03 08 51 4E 46 43 01
+ */
+public class QNfcApplet extends Applet {
+
+    // AID
+    private static final byte[] QNFC_AID = {
+        (byte) 0xA0, 0x00, 0x00, 0x03, 0x08,
+        0x51, 0x4E, 0x46, 0x43, 0x01
+    };
+
+    // CLA bytes
+    private static final byte CLA_ISO = 0x00;
+    private static final byte CLA_PROPRIETARY = (byte) 0x80;
+
+    // INS codes
+    private static final byte INS_GET_INFO       = (byte) 0x10;
+    private static final byte INS_GENERATE_KEYS  = (byte) 0x20;
+    private static final byte INS_IMPORT_SEED    = (byte) 0x22;
+    private static final byte INS_GET_PUBKEY     = (byte) 0x30;
+    private static final byte INS_SIGN_TX_BEGIN  = (byte) 0x40;
+    private static final byte INS_SIGN_TX_CHUNK  = (byte) 0x41;
+    private static final byte INS_SIGN_TX_FINAL  = (byte) 0x42;
+    private static final byte INS_VERIFY_PIN     = (byte) 0x50;
+    private static final byte INS_CHANGE_PIN     = (byte) 0x51;
+    private static final byte INS_RESET          = (byte) 0x60;
+    private static final byte INS_GET_ATTESTATION = (byte) 0x70;
+
+    // Protocol constants
+    private static final short MAX_APDU_DATA = 240;
+    private static final short MAX_PIN_TRIES = 5;
+    private static final short ED25519_PK_LEN = 32;
+    private static final short ED25519_SIG_LEN = 64;
+    private static final short MLDSA44_PK_LEN = 1312;
+    private static final short MLDSA44_SIG_LEN = 2420;
+    private static final short SHA256_LEN = 32;
+
+    // Version
+    private static final byte VERSION_MAJOR = 1;
+    private static final byte VERSION_MINOR = 0;
+    private static final byte VERSION_PATCH = 0;
+
+    // Supported schemes bitmap: bit0=Ed25519, bit1=ML-DSA-44
+    private static final short SCHEME_ED25519 = 0x0001;
+    private static final short SCHEME_MLDSA44 = 0x0002;
+    private static final short SUPPORTED_SCHEMES = (short) (SCHEME_ED25519 | SCHEME_MLDSA44);
+
+    // State
+    private final KeyManager keyManager;
+    private final PinManager pinManager;
+    private final SigningEngine signingEngine;
+    private final ApduProtocol protocol;
+
+    private boolean pinVerified;
+    private boolean keysInitialized;
+
+    private QNfcApplet() {
+        keyManager = new KeyManager();
+        pinManager = new PinManager(MAX_PIN_TRIES);
+        signingEngine = new SigningEngine(keyManager);
+        protocol = new ApduProtocol(signingEngine, MAX_APDU_DATA);
+        pinVerified = false;
+        keysInitialized = false;
+        register(QNFC_AID, (short) QNFC_AID.length);
+    }
+
+    public static void install(byte[] bArray, short bOffset, byte bLength) {
+        new QNfcApplet().register(bArray, bOffset, bLength);
+    }
+
+    public void process(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+
+        if (apdu.getProtocol() == APDU.PROTOCOL_T0 && buffer[ISO7816.OFFSET_INS] == ISO7816.INS_SELECT) {
+            selectApplet(apdu);
+            return;
+        }
+
+        byte cla = buffer[ISO7816.OFFSET_CLA];
+        byte ins = buffer[ISO7816.OFFSET_INS];
+
+        if (cla != CLA_ISO && cla != CLA_PROPRIETARY) {
+            ISOException.throwIt(ISO7816.SW_CLA_NOT_SUPPORTED);
+        }
+
+        switch (ins) {
+            case INS_GET_INFO:
+                getInfo(apdu);
+                break;
+            case INS_GENERATE_KEYS:
+                requirePin(apdu);
+                generateKeys(apdu);
+                break;
+            case INS_IMPORT_SEED:
+                requirePin(apdu);
+                importSeed(apdu);
+                break;
+            case INS_GET_PUBKEY:
+                getPubkey(apdu);
+                break;
+            case INS_SIGN_TX_BEGIN:
+                requirePin(apdu);
+                protocol.signTxBegin(apdu);
+                break;
+            case INS_SIGN_TX_CHUNK:
+                requirePin(apdu);
+                protocol.signTxChunk(apdu);
+                break;
+            case INS_SIGN_TX_FINAL:
+                requirePin(apdu);
+                protocol.signTxFinalize(apdu);
+                break;
+            case INS_VERIFY_PIN:
+                verifyPin(apdu);
+                break;
+            case INS_CHANGE_PIN:
+                requirePin(apdu);
+                changePin(apdu);
+                break;
+            case INS_RESET:
+                requirePin(apdu);
+                reset(apdu);
+                break;
+            case INS_GET_ATTESTATION:
+                getAttestation(apdu);
+                break;
+            default:
+                ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
+        }
+    }
+
+    private void selectApplet(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        short aidLen = buffer[ISO7816.OFFSET_LC];
+        if (!Util.arrayCompare(buffer, ISO7816.OFFSET_CDATA, QNFC_AID, (short) 0, aidLen) == false) {
+            if (aidLen == (short) QNFC_AID.length) {
+                // Return FCI
+                short fciLen = buildFci(buffer);
+                apdu.setOutgoingAndSend((short) 0, fciLen);
+                return;
+            }
+        }
+        ISOException.throwIt(ISO7816.SW_FILE_NOT_FOUND);
+    }
+
+    private short buildFci(byte[] buffer) {
+        short offset = 0;
+        buffer[offset++] = (byte) 0x6F;
+        buffer[offset++] = (byte) (QNFC_AID.length + 2);
+        buffer[offset++] = (byte) 0x84;
+        buffer[offset++] = (byte) QNFC_AID.length;
+        Util.arrayCopyNonAtomic(QNFC_AID, (short) 0, buffer, offset, (short) QNFC_AID.length);
+        offset += QNFC_AID.length;
+        return offset;
+    }
+
+    private void requirePin(APDU apdu) {
+        if (!pinVerified && !pinManager.isBlocked()) {
+            ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
+        }
+        if (pinManager.isBlocked()) {
+            ISOException.throwIt(ISO7816.SW_SECURITY_STATUS_NOT_SATISFIED);
+        }
+    }
+
+    private void getInfo(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short offset = 0;
+
+        buffer[offset++] = VERSION_MAJOR;
+        buffer[offset++] = VERSION_MINOR;
+        buffer[offset++] = VERSION_PATCH;
+
+        offset = Util.setShort(buffer, offset, SUPPORTED_SCHEMES);
+
+        byte[] uid = keyManager.getCardUid();
+        buffer[offset++] = (byte) uid.length;
+        Util.arrayCopyNonAtomic(uid, (short) 0, buffer, offset, (short) uid.length);
+        offset += uid.length;
+
+        short eepromFree = JCSystem.getAvailableMemory(JCSystem.MEMORY_TYPE_PERSISTENT);
+        offset = Util.setShort(buffer, offset, eepromFree);
+
+        short ramFree = JCSystem.getAvailableMemory(JCSystem.MEMORY_TYPE_TRANSIENT_RESET);
+        offset = Util.setShort(buffer, offset, ramFree);
+
+        buffer[offset++] = (byte) (pinVerified ? 0x01 : 0x00);
+        buffer[offset++] = (byte) (keyManager.areKeysGenerated() ? 0x01 : 0x00);
+
+        apdu.setOutgoingAndSend((short) 0, offset);
+    }
+
+    private void generateKeys(APDU apdu) {
+        if (keyManager.areKeysGenerated()) {
+            byte[] buffer = apdu.getBuffer();
+            buffer[0] = 0x01;
+            apdu.setOutgoingAndSend((short) 0, (short) 1);
+            return;
+        }
+
+        keyManager.generateAllKeys();
+        keysInitialized = true;
+
+        byte[] buffer = apdu.getBuffer();
+        short offset = 0;
+        buffer[offset++] = 0x00;
+
+        byte[] edHash = keyManager.getEd25519PubkeyHash();
+        Util.arrayCopyNonAtomic(edHash, (short) 0, buffer, offset, SHA256_LEN);
+        offset += SHA256_LEN;
+
+        byte[] mldsaHash = keyManager.getMlDsaPubkeyHash();
+        Util.arrayCopyNonAtomic(mldsaHash, (short) 0, buffer, offset, SHA256_LEN);
+        offset += SHA256_LEN;
+
+        apdu.setOutgoingAndSend((short) 0, offset);
+    }
+
+    private void importSeed(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        keyManager.importFromSeed(buffer, ISO7816.OFFSET_CDATA, recvLen);
+        keysInitialized = true;
+        buffer[0] = 0x00;
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
+    }
+
+    private void getPubkey(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        byte p1 = buffer[ISO7816.OFFSET_P1];
+        byte p2 = buffer[ISO7816.OFFSET_P2];
+
+        if (!keyManager.areKeysGenerated()) {
+            ISOException.throwIt(ISO7816.SW_COMMAND_NOT_ALLOWED);
+        }
+
+        if (p1 == 0x01) {
+            byte[] pk = keyManager.getEd25519Pubkey();
+            Util.arrayCopyNonAtomic(pk, (short) 0, buffer, (short) 0, ED25519_PK_LEN);
+            apdu.setOutgoingAndSend((short) 0, ED25519_PK_LEN);
+        } else if (p1 == 0x02) {
+            byte[] pk = keyManager.getMlDsaPubkey();
+            short chunkSize = MAX_APDU_DATA;
+            short start = (short) (p2 * chunkSize);
+            short remaining = (short) (MLDSA44_PK_LEN - start);
+            short len = (remaining < chunkSize) ? remaining : chunkSize;
+            if (start >= MLDSA44_PK_LEN) {
+                ISOException.throwIt(ISO7816.SW_WRONG_P1P2);
+            }
+            Util.arrayCopyNonAtomic(pk, start, buffer, (short) 0, len);
+            apdu.setOutgoingAndSend((short) 0, len);
+        } else {
+            ISOException.throwIt(ISO7816.SW_WRONG_P1P2);
+        }
+    }
+
+    private void verifyPin(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+
+        if (pinManager.isBlocked()) {
+            buffer[0] = 0x00;
+            apdu.setOutgoingAndSend((short) 0, (short) 1);
+            ISOException.throwIt((short) (0x63C0));
+        }
+
+        boolean ok = pinManager.verifyPin(buffer, ISO7816.OFFSET_CDATA, recvLen);
+        if (ok) {
+            pinVerified = true;
+            buffer[0] = pinManager.getRemainingTries();
+            apdu.setOutgoingAndSend((short) 0, (short) 1);
+        } else {
+            short remaining = pinManager.getRemainingTries();
+            ISOException.throwIt((short) (0x63C0 | remaining));
+        }
+    }
+
+    private void changePin(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        pinManager.changePin(buffer, ISO7816.OFFSET_CDATA, recvLen);
+        buffer[0] = 0x00;
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
+    }
+
+    private void reset(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        keyManager.wipeAllKeys();
+        pinManager.reset();
+        pinVerified = false;
+        keysInitialized = false;
+        buffer[0] = 0x00;
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
+    }
+
+    private void getAttestation(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        byte[] attestation = keyManager.getAttestationData();
+        short len = (short) attestation.length;
+        Util.arrayCopyNonAtomic(attestation, (short) 0, buffer, (short) 0, len);
+        apdu.setOutgoingAndSend((short) 0, len);
+    }
+
+    public void onDeselect() {
+        pinVerified = false;
+        protocol.abortSession();
+    }
+}
