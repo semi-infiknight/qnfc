@@ -39,6 +39,17 @@ public class QNfcApplet extends Applet {
     private static final byte INS_CHANGE_PIN     = (byte) 0x51;
     private static final byte INS_RESET          = (byte) 0x60;
     private static final byte INS_GET_ATTESTATION = (byte) 0x70;
+    // Research commands (v2)
+    private static final byte INS_THRESHOLD_SETUP   = (byte) 0x80;
+    private static final byte INS_THRESHOLD_BEGIN   = (byte) 0x81;
+    private static final byte INS_THRESHOLD_FINAL   = (byte) 0x82;
+    private static final byte INS_CHALLENGE         = (byte) 0x90;
+    private static final byte INS_SET_NDEF          = (byte) 0xA0;
+    private static final byte INS_SPLITTAP_STAGE1   = (byte) 0xB0;
+    private static final byte INS_SPLITTAP_STAGE2   = (byte) 0xB1;
+    private static final byte INS_SPLITTAP_STAGE3   = (byte) 0xB2;
+    private static final byte INS_FALCON_SIGN       = (byte) 0xC0;
+    private static final byte INS_GET_FALCON_PK     = (byte) 0xC1;
 
     // Protocol constants
     private static final short MAX_APDU_DATA = 240;
@@ -64,6 +75,14 @@ public class QNfcApplet extends Applet {
     private final PinManager pinManager;
     private final SigningEngine signingEngine;
     private final ApduProtocol protocol;
+    private final ThresholdSigner thresholdSigner;
+    private final RelayGuard relayGuard;
+    private final NdefManager ndefManager;
+    private final SplitTapPqc splitTapPqc;
+    private final FalconEngine falconEngine;
+
+    // Challenge buffer for relay guard
+    private final byte[] challengeBuf;
 
     private boolean pinVerified;
     private boolean keysInitialized;
@@ -73,6 +92,12 @@ public class QNfcApplet extends Applet {
         pinManager = new PinManager(MAX_PIN_TRIES);
         signingEngine = new SigningEngine(keyManager);
         protocol = new ApduProtocol(signingEngine, MAX_APDU_DATA);
+        thresholdSigner = new ThresholdSigner();
+        relayGuard = new RelayGuard();
+        ndefManager = new NdefManager();
+        splitTapPqc = new SplitTapPqc(keyManager);
+        falconEngine = new FalconEngine(keyManager);
+        challengeBuf = new byte[20];
         pinVerified = false;
         keysInitialized = false;
         register(QNFC_AID, (short) QNFC_AID.length);
@@ -137,6 +162,43 @@ public class QNfcApplet extends Applet {
                 break;
             case INS_GET_ATTESTATION:
                 getAttestation(apdu);
+                break;
+            case INS_THRESHOLD_SETUP:
+                requirePin(apdu);
+                thresholdSetup(apdu);
+                break;
+            case INS_THRESHOLD_BEGIN:
+                requirePin(apdu);
+                thresholdBegin(apdu);
+                break;
+            case INS_THRESHOLD_FINAL:
+                requirePin(apdu);
+                thresholdFinal(apdu);
+                break;
+            case INS_CHALLENGE:
+                getChallenge(apdu);
+                break;
+            case INS_SET_NDEF:
+                requirePin(apdu);
+                setNdef(apdu);
+                break;
+            case INS_SPLITTAP_STAGE1:
+                requirePin(apdu);
+                splitTapStage1(apdu);
+                break;
+            case INS_SPLITTAP_STAGE2:
+                requirePin(apdu);
+                splitTapStage2(apdu);
+                break;
+            case INS_SPLITTAP_STAGE3:
+                splitTapStage3(apdu);
+                break;
+            case INS_FALCON_SIGN:
+                requirePin(apdu);
+                falconSign(apdu);
+                break;
+            case INS_GET_FALCON_PK:
+                getFalconPubkey(apdu);
                 break;
             default:
                 ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
@@ -317,8 +379,106 @@ public class QNfcApplet extends Applet {
         apdu.setOutgoingAndSend((short) 0, len);
     }
 
+    private void thresholdSetup(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        thresholdSigner.setup(buffer, ISO7816.OFFSET_CDATA, recvLen);
+        byte[] cardPub = thresholdSigner.getCardPubShare();
+        Util.arrayCopyNonAtomic(cardPub, (short) 0, buffer, (short) 0, (short) 32);
+        byte[] combined = new byte[32];
+        thresholdSigner.getCombinedPubkey(combined, (short) 0);
+        Util.arrayCopyNonAtomic(combined, (short) 0, buffer, (short) 32, (short) 32);
+        apdu.setOutgoingAndSend((short) 0, (short) 64);
+    }
+
+    private void thresholdBegin(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        short len = thresholdSigner.beginSigning(buffer, ISO7816.OFFSET_CDATA, recvLen,
+                                                    buffer, (short) 0);
+        apdu.setOutgoingAndSend((short) 0, len);
+    }
+
+    private void thresholdFinal(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        short len = thresholdSigner.finalizeSigning(buffer, ISO7816.OFFSET_CDATA,
+                                                      buffer, (short) 0);
+        apdu.setOutgoingAndSend((short) 0, len);
+    }
+
+    private void getChallenge(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short len = relayGuard.generateChallenge(challengeBuf, (short) 0);
+        Util.arrayCopyNonAtomic(challengeBuf, (short) 0, buffer, (short) 0, len);
+        apdu.setOutgoingAndSend((short) 0, len);
+    }
+
+    private void setNdef(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        ndefManager.setSolanaPayUrl(buffer, ISO7816.OFFSET_CDATA, recvLen);
+        buffer[0] = 0x00;
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
+    }
+
+    private void splitTapStage1(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        // Data: [rnd(32B) || message]
+        byte[] rnd = new byte[32];
+        Util.arrayCopyNonAtomic(buffer, ISO7816.OFFSET_CDATA, rnd, (short) 0, (short) 32);
+        short msgLen = (short) (recvLen - 32);
+        byte status = splitTapPqc.stage1Begin(buffer, (short) (ISO7816.OFFSET_CDATA + 32), msgLen,
+                                               rnd, (short) 0);
+        buffer[0] = status;
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
+    }
+
+    private void splitTapStage2(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        byte[] zOut = new byte[2420];
+        byte status = splitTapPqc.stage2ChallengeResponse(zOut, (short) 0);
+        buffer[0] = status;
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
+    }
+
+    private void splitTapStage3(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        byte[] sig = new byte[2420];
+        short len = splitTapPqc.stage3Finalize(sig, (short) 0);
+        if (len > 0 && len <= buffer.length) {
+            Util.arrayCopyNonAtomic(sig, (short) 0, buffer, (short) 0, len);
+            apdu.setOutgoingAndSend((short) 0, len);
+        } else {
+            ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+        }
+    }
+
+    private void falconSign(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        byte[] sig = new byte[666];
+        short len = falconEngine.sign(buffer, ISO7816.OFFSET_CDATA, recvLen, sig, (short) 0);
+        if (len > 0) {
+            Util.arrayCopyNonAtomic(sig, (short) 0, buffer, (short) 0, len);
+            apdu.setOutgoingAndSend((short) 0, len);
+        } else {
+            ISOException.throwIt(ISO7816.SW_COMMAND_NOT_ALLOWED);
+        }
+    }
+
+    private void getFalconPubkey(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        byte chunkIdx = buffer[ISO7816.OFFSET_P2];
+        short len = falconEngine.getPubkey(buffer, (short) 0, chunkIdx);
+        apdu.setOutgoingAndSend((short) 0, len);
+    }
+
     public void onDeselect() {
         pinVerified = false;
         protocol.abortSession();
+        thresholdSigner.reset();
+        splitTapPqc.abort();
     }
 }
