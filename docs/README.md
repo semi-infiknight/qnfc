@@ -1,12 +1,12 @@
 # Documentation
 
-Welcome to the qNFC docs — the repo doubles as the project brand page.
+Welcome to the Horqrux docs — the repo doubles as the project brand page.
 
 ## Start here
 
 - [README](../README.md) — overview, quick start, comparison
 - [Release guide](RELEASE.md) — ship card + app + GitHub release
-- [SDK](../sdk/README.md) — integrate qNFC into any app
+- [SDK](../sdk/README.md) — integrate Horqrux into any app
 
 ## Product
 

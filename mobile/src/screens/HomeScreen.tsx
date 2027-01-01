@@ -30,7 +30,7 @@ export default function HomeScreen({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>qNFC</Text>
+      <Text style={styles.title}>Horqrux</Text>
       <Text style={styles.subtitle}>Solana Post-Quantum NFC Card</Text>
 
       {loading && <ActivityIndicator size="large" color="#14F195" />}

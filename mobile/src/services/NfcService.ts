@@ -32,7 +32,7 @@ export class NfcService {
     await this.init();
 
     return NfcManager.requestTechnology(NfcTech.IsoDep, {
-      alertMessage: 'Tap your qNFC card against the phone',
+      alertMessage: 'Tap your Horqrux card against the phone',
     }).then(async () => {
       try {
         const tag = await NfcManager.getTag();

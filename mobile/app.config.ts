@@ -2,8 +2,8 @@ import { ExpoConfig, ConfigContext } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'qNFC',
-  slug: 'qnfc',
+  name: 'Horqrux',
+  slug: 'horqrux',
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
@@ -14,13 +14,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     supportsTablet: false,
     infoPlist: {
-      NFCReaderUsageDescription: 'qNFC needs NFC to communicate with your post-quantum smart card.',
+      NFCReaderUsageDescription: 'Horqrux needs NFC to communicate with your post-quantum smart card.',
       com.apple.developer.nfc.readersession.formats: ['TAG'],
     },
-    bundleIdentifier: 'com.qnfc.mobile',
+    bundleIdentifier: 'com.horqrux.mobile',
   },
   android: {
-    package: 'com.qnfc.mobile',
+    package: 'com.horqrux.mobile',
     permissions: ['android.permission.NFC'],
     intentFilters: [
       {
@@ -33,7 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'react-native-nfc-manager',
       {
-        NFCReaderUsageDescription: 'qNFC needs NFC to communicate with your post-quantum smart card.',
+        NFCReaderUsageDescription: 'Horqrux needs NFC to communicate with your post-quantum smart card.',
       },
     ],
   ],

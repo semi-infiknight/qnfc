@@ -1,10 +1,10 @@
-package com.qnfc.applet;
+package com.horqrux.applet;
 
 import javacard.framework.JCSystem;
 import javacard.framework.Util;
 
 /**
- * Dynamic NDEF (NFC Data Exchange Format) manager for the qNFC card.
+ * Dynamic NDEF (NFC Data Exchange Format) manager for the Horqrux card.
  *
  * The card emulates an NFC Forum Type 4 Tag. Its NDEF record contains a
  * Solana Pay URL (solana:<address>?amount=X&label=Y) that any phone can read
@@ -58,7 +58,7 @@ public class NdefManager {
     /**
      * Set the NDEF record to a Solana Pay URL.
      *
-     * Example: "solana:7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU?amount=0.1&label=qNFC"
+     * Example: "solana:7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU?amount=0.1&label=Horqrux"
      *
      * @param url    the full Solana Pay URL bytes (UTF-8)
      * @param urlLen length of the URL

@@ -1,4 +1,4 @@
-# Competitive Positioning — qNFC
+# Competitive Positioning — Horqrux
 
 ## One-liner
 **"The quantum-safe, open-source Tangem for Solana."**
@@ -7,7 +7,7 @@
 Solana activates post-quantum signatures on mainnet in **February 2027**
 (SIMD-0759 accepted; SIMD-0782 Q-Day plan drafted). Every Tangem card in
 existence holds only an Ed25519 key frozen in un-updatable firmware. At Q-Day
-those wallets need new hardware. qNFC cards are already quantum-ready and
+those wallets need new hardware. Horqrux cards are already quantum-ready and
 registered in the pq-key-registry — no swap, no migration.
 
 ## Target segments

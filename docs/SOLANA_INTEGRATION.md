@@ -2,7 +2,7 @@
 
 ## Overview
 
-qNFC signs Solana transactions using a hybrid Ed25519 + ML-DSA-44 approach. This document explains how transactions flow from the phone app through the card and onto the Solana network.
+Horqrux signs Solana transactions using a hybrid Ed25519 + ML-DSA-44 approach. This document explains how transactions flow from the phone app through the card and onto the Solana network.
 
 ## Transaction Formats
 

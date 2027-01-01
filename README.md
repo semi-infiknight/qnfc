@@ -1,6 +1,6 @@
 <div align="center">
 
-# qNFC
+# Horqrux
 
 ### The post-quantum NFC card for Solana. Tap to sign.
 
@@ -10,9 +10,9 @@
 [![Solana](https://img.shields.io/badge/Solana-native-14F195?logo=solana)](docs/SOLANA_INTEGRATION.md)
 [![Post-Quantum](https://img.shields.io/badge/PQC-ML--DSA--44%20%2B%20FN--DSA--512-9945FF)](#post-quantum-ready)
 
-<img src="web/banner.svg" alt="qNFC" width="100%"/>
+<img src="web/banner.svg" alt="Horqrux" width="100%"/>
 
-**qNFC** is an open-source hardware wallet in the shape of an NFC card.
+**Horqrux** is an open-source hardware wallet in the shape of an NFC card.
 Keys are generated inside an EAL6+ secure element and **never leave the chip**.
 Tap the card against your phone to sign Solana transactions — with
 **Ed25519 today** and **ML-DSA-44 / FN-DSA-512 post-quantum signatures on the
@@ -24,9 +24,9 @@ same card** for when Solana goes quantum-safe (Feb 2027).
 
 ---
 
-## Why qNFC
+## Why Horqrux
 
-| | qNFC | Tangem | Solflare Shield | Ledger |
+| | Horqrux | Tangem | Solflare Shield | Ledger |
 |---|:---:|:---:|:---:|:---:|
 | Open source (card + app + SDK) | ✅ MIT | ⚠️ app only | ❌ | ⚠️ partial |
 | NFC tap-to-sign | ✅ | ✅ | ✅ | ❌ |
@@ -73,8 +73,8 @@ submits the result to Solana. Full flow: [ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ### Card firmware
 ```bash
 export JC_HOME=/path/to/jcdk3.2   # Oracle Java Card Development Kit
-cd card && ./build.sh             # → card/build/cap/qnfc.cap
-gp -install card/build/cap/qnfc.cap   # flash to NXP JCOP 4 / Infineon SLC38
+cd card && ./build.sh             # → card/build/cap/horqrux.cap
+gp -install card/build/cap/horqrux.cap   # flash to NXP JCOP 4 / Infineon SLC38
 ```
 
 ### Mobile app (Android — full NFC APDU)
@@ -87,11 +87,11 @@ eas build --platform android --profile production
 
 ### SDK (integrate into any app)
 ```bash
-npm install @qnfc/sdk
+npm install @horqrux/sdk
 ```
 ```ts
-import { QNfcCard } from '@qnfc/sdk';
-const card = new QNfcCard();
+import { HorqruxCard } from '@horqrux/sdk';
+const card = new HorqruxCard();
 const address = await card.getAddress();              // tap
 const sigs = await card.signTransaction(msgBytes);      // tap → Ed25519 + ML-DSA-44
 ```
@@ -101,7 +101,7 @@ const sigs = await card.signTransaction(msgBytes);      // tap → Ed25519 + ML-
 ## Post-quantum ready
 
 Solana activates post-quantum signatures on mainnet in **February 2027**
-(SIMD-0759, v2 typed transactions, ML-DSA-44). qNFC cards are already ready:
+(SIMD-0759, v2 typed transactions, ML-DSA-44). Horqrux cards are already ready:
 
 - **ML-DSA-44** (FIPS 204) signed on the secure element — scheme `0x01` in v2 txs
 - **FN-DSA-512** (Falcon, 666B sigs) — compatible with Blueshift Afterglow and SIMD-0461
@@ -129,9 +129,9 @@ Threat model: [docs/SECURITY.md](docs/SECURITY.md) · Report vulnerabilities: [S
 ## Repo map
 
 ```
-qNFC/
+Horqrux/
 ├── card/        JavaCard applet — 10 classes (signing, threshold, relay, backup, PQC)
-├── sdk/         @qnfc/sdk — npm package for third-party apps
+├── sdk/         @horqrux/sdk — npm package for third-party apps
 ├── mobile/      React Native app — onboarding, wallet, swaps, staking
 ├── backend/     Provisioning + attestation service (reference)
 ├── web/         Landing page + app store metadata
@@ -172,7 +172,7 @@ qNFC/
 ## Community
 
 - [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
-- [Discussions](https://github.com/semi-infiknight/qnfc/discussions) · [Issues](https://github.com/semi-infiknight/qnfc/issues)
+- [Discussions](https://github.com/semi-infiknight/horqrux/discussions) · [Issues](https://github.com/semi-infiknight/horqrux/issues)
 - Security reports: see [SECURITY.md](SECURITY.md) — please don't open public issues for vulnerabilities
 
 ## License

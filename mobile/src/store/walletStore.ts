@@ -1,5 +1,5 @@
 /**
- * App store + zustand store for qNFC wallet state.
+ * App store + zustand store for Horqrux wallet state.
  */
 
 import { create } from 'zustand';

@@ -1,6 +1,6 @@
-# qNFC Research Contributions
+# Horqrux Research Contributions
 
-This document describes the novel research contributions implemented in qNFC,
+This document describes the novel research contributions implemented in Horqrux,
 beyond a standard NFC hardware wallet. Each contribution is grounded in
 published academic work and adapted for the constraints of a passive NFC
 smart card (energy-harvesting, ~4KB RAM, EAL5+/EAL6+ secure element).
@@ -12,7 +12,7 @@ smart card (energy-harvesting, ~4KB RAM, EAL5+/EAL6+ secure element).
 **Research basis**: FROST (RFC 9591), Lindell two-party ECDSA/EdDSA, CGGMP21.
 
 **Novelty for NFC cards**: Existing NFC wallets (Tangem, Solflare Shield) store
-the full private key on the card. qNFC splits the Ed25519 scalar additively:
+the full private key on the card. Horqrux splits the Ed25519 scalar additively:
 
 ```
 s = s_card + s_phone  (mod l)
@@ -45,7 +45,7 @@ ability to move funds. This is strictly stronger than a single-device wallet.
 - Radu et al., "Practical EMV Relay Protection" (IEEE S&P 2022)
 - ISO/IEC 14443-4 Frame Waiting Time (FWT)
 
-**Novelty**: Most NFC wallets ignore relay attacks entirely. qNFC implements
+**Novelty**: Most NFC wallets ignore relay attacks entirely. Horqrux implements
 two layers:
 
 1. **FWT-based distance bounding**: The card advertises FWI=0 (FWT ≈ 302µs) in
@@ -69,7 +69,7 @@ two layers:
 (~100-300ms). ML-DSA-44 signing requires multiple NTT-based matrix-vector
 products exceeding a single tap's energy budget on energy-harvesting chips.
 
-**Novelty**: qNFC splits ML-DSA-44 signing into 3 stages, persisting state in
+**Novelty**: Horqrux splits ML-DSA-44 signing into 3 stages, persisting state in
 EEPROM between taps:
 
 ```
@@ -91,7 +91,7 @@ NFC taps on a passive card.
 **Research basis**: SIMD-0782 (Q-Day Cutover and PQ Wallet Recovery via
 pq-key-registry), 0xNyk / Vardek / Builderz.
 
-**Novelty**: qNFC implements the client-side registration flow: the card's
+**Novelty**: Horqrux implements the client-side registration flow: the card's
 ML-DSA-44 public key is registered on-chain in the pq-key-registry, linked to
 the Ed25519 address. At Q-Day cutover, Solana rejects Ed25519 but allows
 recovery for wallets with registered PQC keys. The card needs no firmware
@@ -122,7 +122,7 @@ payment amounts, or switch modes.
 **Novelty**: ML-DSA-44 signatures are 2,420 bytes — large for NFC transmission
 and Solana tx limits. FN-DSA-512 produces 666-byte signatures (3.6× smaller)
 with 897-byte public keys. Solana already has a Falcon verification precompile
-(SIMD-0461). qNFC implements FN-DSA-512 on-card as a compact PQC alternative,
+(SIMD-0461). Horqrux implements FN-DSA-512 on-card as a compact PQC alternative,
 giving users a choice: ML-DSA-44 (NIST FIPS 204 standard) or FN-DSA-512
 (compact, smaller tx footprint).
 
@@ -135,7 +135,7 @@ giving users a choice: ML-DSA-44 (NIST FIPS 204 standard) or FN-DSA-512
 **Research basis**: SIMD-0759 (accepted Dec 2026) — v2 transactions with typed
 signatures. Scheme 0x01 = ML-DSA-44.
 
-**Novelty**: qNFC builds v2 transactions carrying BOTH an Ed25519 typed
+**Novelty**: Horqrux builds v2 transactions carrying BOTH an Ed25519 typed
 signature (scheme 0x00) and an ML-DSA-44 typed signature (scheme 0x01).
 This is defense-in-depth: the transaction is valid under classical verification
 today and post-quantum verification at Q-Day, with no migration step.
@@ -146,7 +146,7 @@ today and post-quantum verification at Q-Day, with no migration step.
 
 ## Comparison with State of the Art
 
-| Feature | Tangem | Solflare Shield | Ledger | qNFC |
+| Feature | Tangem | Solflare Shield | Ledger | Horqrux |
 |---------|:------:|:---------------:|:------:|:----:|
 | NFC tap-to-sign | ✅ | ✅ | ❌ | ✅ |
 | Open source | ❌ | ❌ | Partial | ✅ |

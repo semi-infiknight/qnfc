@@ -1,11 +1,11 @@
-# qNFC vs Tangem — head-to-head
+# Horqrux vs Tangem — head-to-head
 
 Tangem is the category leader for NFC card wallets (millions of cards sold,
 2-3 card packs, iOS+Android app). This doc is the honest competitive map.
 
 ## Where Tangem wins today
 
-| Dimension | Tangem | qNFC |
+| Dimension | Tangem | Horqrux |
 |-----------|--------|------|
 | Brand / distribution | 5+ years, retail, millions of users | New |
 | iOS full APDU | Yes (Apple NFC entitlement) | NDEF only until entitlement granted |
@@ -14,9 +14,9 @@ Tangem is the category leader for NFC card wallets (millions of cards sold,
 | Certifications | EMV, payment brand certified | Chip EAL6+, product cert pending |
 | App polish | Swaps, staking, NFTs, markets, dApp browser | Core signing + Solana features |
 
-## Where qNFC wins
+## Where Horqrux wins
 
-| Dimension | qNFC | Tangem |
+| Dimension | Horqrux | Tangem |
 |---------|------|--------|
 | **Post-quantum security on-card** | ✅ ML-DSA-44 + FN-DSA-512 in secure element | ❌ Firmware frozen on most cards; PQC would need new hardware |
 | **Open source** | ✅ Full applet + app + SDK (MIT) | ⚠️ App/SDK open, card firmware closed |
@@ -32,7 +32,7 @@ Tangem is the category leader for NFC card wallets (millions of cards sold,
 Don't compete on brand or chain count. Compete on:
 
 1. **"The quantum-safe Tangem"** — when Q-Day approaches (Solana targets Feb 2027
-   for PQC mainnet), Tangem users with old cards need new hardware. qNFC cards
+   for PQC mainnet), Tangem users with old cards need new hardware. Horqrux cards
    are already quantum-ready AND registered in the pq-key-registry.
 2. **Open-source trust** — security researchers and enterprises can audit.
 3. **Solana-native depth** — priority fees, MEV protection, fast confirmation
@@ -43,15 +43,15 @@ Don't compete on brand or chain count. Compete on:
 
 | SKU | Contents | Price |
 |-----|----------|-------|
-| qNFC Solo | 1 card + app | $29 |
-| qNFC Duo | 2 cards (backup) | $39 |
-| qNFC Family | 3 cards (backup) | $49 |
+| Horqrux Solo | 1 card + app | $29 |
+| Horqrux Duo | 2 cards (backup) | $39 |
+| Horqrux Family | 3 cards (backup) | $49 |
 
 Unit cost ~$5/card at 10K → 3-pack costs ~$15 to make, sells at $49.
 
 ## Performance benchmark (targets)
 
-| Metric | qNFC target | Tangem (Ed25519) |
+| Metric | Horqrux target | Tangem (Ed25519) |
 |--------|-------------|------------------|
 | Tap-to-sign latency (Ed25519) | < 300ms | ~200–400ms |
 | ML-DSA-44 sign (single tap) | ~800ms (HW accel) | N/A |

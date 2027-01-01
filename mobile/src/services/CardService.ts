@@ -1,5 +1,5 @@
 /**
- * CardService — High-level qNFC card operations.
+ * CardService — High-level Horqrux card operations.
  *
  * Combines NfcService (transport) + ApduClient (protocol) into
  * a clean API for the UI layer: connect, getInfo, generateKeys,

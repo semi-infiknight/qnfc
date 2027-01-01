@@ -1,4 +1,4 @@
-# qNFC Security Model
+# Horqrux Security Model
 
 ## Threat Model
 

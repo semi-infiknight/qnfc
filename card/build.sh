@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the qNFC JavaCard applet into a CAP file.
+# Build the Horqrux JavaCard applet into a CAP file.
 # Requires: Java Card Development Kit (JCDK) 3.1+ or 3.2+
 # Set JC_HOME to your JCDK installation path.
 
@@ -8,10 +8,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_DIR="$SCRIPT_DIR/src"
 BUILD_DIR="$SCRIPT_DIR/build"
-PACKAGE="com.qnfc.applet"
-PACKAGE_AID="A0:00:00:03:08:51:4E:46:43"
-APPLET_AID="A0:00:00:03:08:51:4E:46:43:01"
-APPLET_CLASS="QNfcApplet"
+PACKAGE="com.horqrux.applet"
+PACKAGE_AID="A0:00:00:03:08:48:52:43:58"
+APPLET_AID="A0:00:00:03:08:48:52:43:58:01"
+APPLET_CLASS="HorqruxApplet"
 MAJOR_VERSION=1
 MINOR_VERSION=0
 

@@ -1,5 +1,5 @@
 /**
- * IosNfcService — iOS Core NFC stub for qNFC.
+ * IosNfcService — iOS Core NFC stub for Horqrux.
  *
  * iOS Core NFC supports reading NFC tags (NDEF) but does NOT expose raw
  * IsoDep/APDU transceive to third-party apps without an entitlement

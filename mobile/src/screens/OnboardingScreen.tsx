@@ -40,7 +40,7 @@ export default function OnboardingScreen({ navigation }: any) {
   };
 
   const steps = [
-    'Welcome to qNFC — the post-quantum NFC card wallet for Solana.',
+    'Welcome to Horqrux — the post-quantum NFC card wallet for Solana.',
     'Tap your card against the phone to connect.',
     'Generating secure keys on the card...',
     'Reading wallet address...',
@@ -48,7 +48,7 @@ export default function OnboardingScreen({ navigation }: any) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.logo}>qNFC</Text>
+      <Text style={styles.logo}>Horqrux</Text>
       <Text style={styles.tagline}>Post-quantum NFC card for Solana</Text>
 
       <View style={styles.card}>

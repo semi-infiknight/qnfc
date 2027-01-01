@@ -1,7 +1,7 @@
 {
-  "name": "@qnfc/sdk",
+  "name": "@horqrux/sdk",
   "version": "1.0.0",
-  "description": "qNFC SDK — integrate Solana post-quantum NFC card signing into any app (Tangem-SDK equivalent)",
+  "description": "Horqrux SDK — integrate Solana post-quantum NFC card signing into any app (Tangem-SDK equivalent)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "module": "dist/index.mjs",
@@ -11,7 +11,7 @@
     "test": "jest",
     "lint": "eslint src"
   },
-  "keywords": ["solana", "nfc", "hardware-wallet", "post-quantum", "ml-dsa", "ed25519", "qnfc"],
+  "keywords": ["solana", "nfc", "hardware-wallet", "post-quantum", "ml-dsa", "ed25519", "horqrux"],
   "license": "MIT",
   "peerDependencies": {
     "react-native-nfc-manager": "^3.16.0"

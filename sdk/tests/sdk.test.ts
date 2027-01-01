@@ -2,7 +2,7 @@
  * SDK unit tests — mock the NFC transceive layer and verify APDU protocol.
  */
 
-import { QNfcCard } from '../src/index';
+import { HorqruxCard } from '../src/index';
 
 // Mock transceive: returns canned responses per INS
 function mockTransceive(responses: Record<number, Uint8Array>) {
@@ -14,9 +14,9 @@ function mockTransceive(responses: Record<number, Uint8Array>) {
   };
 }
 
-describe('QNfcCard SDK', () => {
+describe('HorqruxCard SDK', () => {
   it('parses card info', async () => {
-    const card = new QNfcCard();
+    const card = new HorqruxCard();
     const info = await card.withCard(async (t) => {
       const raw = await mockTransceive({ 0x10: new Uint8Array([1,0,0, 0x03,0x00, 8, 1,2,3,4,5,6,7,8, 0,16, 0,4, 0, 1, 0x90, 0x00]) })(new Uint8Array([0x80, 0x10, 0, 0, 0]));
       expect(raw[raw.length - 2]).toBe(0x90);
@@ -26,7 +26,7 @@ describe('QNfcCard SDK', () => {
   });
 
   it('rejects bad status word', async () => {
-    const card = new QNfcCard();
+    const card = new HorqruxCard();
     await expect(
       card.withCard(async () => {
         const t = mockTransceive({ 0x20: new Uint8Array([0x6f, 0x00]) });

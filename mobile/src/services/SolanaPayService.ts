@@ -1,5 +1,5 @@
 /**
- * SolanaPayService — Dynamic Solana Pay URL management for the qNFC card.
+ * SolanaPayService — Dynamic Solana Pay URL management for the Horqrux card.
  *
  * The card stores a Solana Pay URL in its NDEF record (NFC Type 4 Tag).
  * Any phone tapping the card reads the URL and opens a payment flow —
@@ -76,7 +76,7 @@ export class SolanaPayService {
     const url = SolanaPayService.buildPayUrl({
       recipient: address,
       amount,
-      label: label ?? 'qNFC Card',
+      label: label ?? 'Horqrux Card',
     });
     await this.writePayUrlToCard(url);
     return url;

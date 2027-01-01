@@ -1,5 +1,5 @@
 #!/bin/bash
-# qNFC Release Script — builds and tags a release.
+# Horqrux Release Script — builds and tags a release.
 #
 # Prerequisites:
 #   - JCDK 3.2+ (export JC_HOME=/path/to/jcdk)
@@ -13,11 +13,11 @@ set -euo pipefail
 
 VERSION="${1:?Usage: release.sh <version>}"
 TAG="v${VERSION}"
-REPO="semi-infiknight/qnfc"
+REPO="semi-infiknight/horqrux"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$SCRIPT_DIR")"
 
-echo "=== qNFC Release ${TAG} ==="
+echo "=== Horqrux Release ${TAG} ==="
 
 # 1. Build the JavaCard applet → CAP file
 echo "--- Building card applet ---"
@@ -43,7 +43,7 @@ fi
 # 3. Git tag
 echo "--- Tagging ${TAG} ---"
 cd "$ROOT"
-git tag -a "$TAG" -m "qNFC release ${VERSION}
+git tag -a "$TAG" -m "Horqrux release ${VERSION}
 
 - JavaCard applet: Ed25519 + ML-DSA-44 + FN-DSA-512 hybrid PQC signing
 - Threshold 2-of-2 card+phone threshold signing
@@ -69,7 +69,7 @@ fi
 # 5. Create GitHub release with artifacts
 echo "--- Creating GitHub release ---"
 RELEASE_NOTES=$(cat <<EOF
-## qNFC ${VERSION}
+## Horqrux ${VERSION}
 
 Solana-first post-quantum NFC smart card. Tap to sign.
 
@@ -84,13 +84,13 @@ Solana-first post-quantum NFC smart card. Tap to sign.
 - SCP02 secure channel, biometric gate, hardware attestation
 
 ### Artifacts
-- \`qnfc-applet.cap\` — JavaCard applet (deploy with \`gp -install\`)
-- \`qnfc-mobile.apk\` — Android companion app (devnet)
+- \`horqrux-applet.cap\` — JavaCard applet (deploy with \`gp -install\`)
+- \`horqrux-mobile.apk\` — Android companion app (devnet)
 
 ### Quick start
 \`\`\`bash
 # Card
-gp -install card/build/cap/qnfc.cap
+gp -install card/build/cap/horqrux.cap
 
 # Phone
 cd mobile && npm install && npx expo start
@@ -99,9 +99,9 @@ EOF
 )
 
 if [ -n "$CAP_FILE" ]; then
-    gh release create "$TAG" --repo "$REPO" --title "qNFC ${VERSION}" --notes "$RELEASE_NOTES" "$ROOT/$CAP_FILE"
+    gh release create "$TAG" --repo "$REPO" --title "Horqrux ${VERSION}" --notes "$RELEASE_NOTES" "$ROOT/$CAP_FILE"
 else
-    gh release create "$TAG" --repo "$REPO" --title "qNFC ${VERSION}" --notes "$RELEASE_NOTES"
+    gh release create "$TAG" --repo "$REPO" --title "Horqrux ${VERSION}" --notes "$RELEASE_NOTES"
 fi
 
 echo ""

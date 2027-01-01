@@ -1,22 +1,22 @@
 /**
- * @qnfc/sdk — qNFC Software Development Kit.
+ * @horqrux/sdk — Horqrux Software Development Kit.
  *
  * Lets any third-party app (or wallet like Phantom/Solflare) sign Solana
- * transactions with a qNFC post-quantum NFC card. Equivalent to Tangem SDK.
+ * transactions with a Horqrux post-quantum NFC card. Equivalent to Tangem SDK.
  *
  * Usage:
- *   import { QNfcCard } from '@qnfc/sdk';
- *   const card = new QNfcCard();
+ *   import { HorqruxCard } from '@horqrux/sdk';
+ *   const card = new HorqruxCard();
  *   const address = await card.getAddress();          // tap to read pubkey
  *   const sig = await card.signTransaction(msgBytes); // tap to sign
  */
 
 import { NfcTech } from 'react-native-nfc-manager';
 
-export const QNFC_AID = [0xa0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4e, 0x46, 0x43, 0x01];
+export const HORQRUX_AID = [0xa0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4e, 0x46, 0x43, 0x01];
 export const MAX_CHUNK = 240;
 
-export interface QNfcCardInfo {
+export interface HorqruxCardInfo {
   version: string;
   cardUid: string;
   schemes: string[];
@@ -24,7 +24,7 @@ export interface QNfcCardInfo {
   pinVerified: boolean;
 }
 
-export interface QNfcSignResult {
+export interface HorqruxSignResult {
   ed25519: Uint8Array;
   mlDsa44: Uint8Array;
   fnDsa512?: Uint8Array;
@@ -34,10 +34,10 @@ export interface QNfcSignResult {
 export type TransceiveFn = (cmd: Uint8Array) => Promise<Uint8Array>;
 
 /**
- * QNfcCard — main SDK class. Wraps NFC discovery, APDU protocol,
+ * HorqruxCard — main SDK class. Wraps NFC discovery, APDU protocol,
  * and Solana signing into a simple API.
  */
-export class QNfcCard {
+export class HorqruxCard {
   private transceiveFn: TransceiveFn | null = null;
 
   /**
@@ -49,7 +49,7 @@ export class QNfcCard {
     await NfcManager.start();
     try {
       await NfcManager.requestTechnology(NfcTech.IsoDep, {
-        alertMessage: 'Tap your qNFC card',
+        alertMessage: 'Tap your Horqrux card',
       });
       const transceive: TransceiveFn = async (cmd) => {
         const resp = await NfcManager.isoDepHandlerTransceive(Array.from(cmd));
@@ -65,7 +65,7 @@ export class QNfcCard {
   }
 
   /** Select the applet and return card info. */
-  async getInfo(): Promise<QNfcCardInfo> {
+  async getInfo(): Promise<HorqruxCardInfo> {
     return this.withCard(async (t) => {
       await this.select(t);
       const raw = await t(apdu(0x80, 0x10, 0, 0));
@@ -117,7 +117,7 @@ export class QNfcCard {
    * Sign a Solana transaction message (chunked protocol).
    * Returns hybrid Ed25519 + ML-DSA-44 signatures.
    */
-  async signTransaction(messageBytes: Uint8Array, txVersion = 0x80): Promise<QNfcSignResult> {
+  async signTransaction(messageBytes: Uint8Array, txVersion = 0x80): Promise<HorqruxSignResult> {
     return this.withCard(async (t) => {
       await this.select(t);
 
@@ -167,7 +167,7 @@ export class QNfcCard {
   }
 
   private async select(t: TransceiveFn): Promise<void> {
-    const raw = await t(new Uint8Array([0x00, 0xa4, 0x04, 0x00, QNFC_AID.length, ...QNFC_AID, 0x00]));
+    const raw = await t(new Uint8Array([0x00, 0xa4, 0x04, 0x00, HORQRUX_AID.length, ...HORQRUX_AID, 0x00]));
     checkSw(parse(raw).sw, 'SELECT');
   }
 }
@@ -205,4 +205,4 @@ function parseSchemes(bitmap: number): string[] {
   return s;
 }
 
-export default QNfcCard;
+export default HorqruxCard;

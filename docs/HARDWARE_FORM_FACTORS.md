@@ -1,6 +1,6 @@
-# Form Factors — qNFC
+# Form Factors — Horqrux
 
-Tangem ships card + ring. qNFC supports the same form factors plus a sticker.
+Tangem ships card + ring. Horqrux supports the same form factors plus a sticker.
 
 ## 1. Card (ISO 7810 ID-1) — primary
 - 85.60 × 53.98 × 0.76 mm, PVC laminated
@@ -30,7 +30,7 @@ Tangem ships card + ring. qNFC supports the same form factors plus a sticker.
 ## Packaging (3-pack)
 ```
 ┌─────────────────────────┐
-│  qNFC  ◇◇◇             │
+│  Horqrux  ◇◇◇             │
 │  3 × post-quantum cards │
 │  Tap to sign. Tap to    │
 │  back up.               │

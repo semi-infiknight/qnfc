@@ -1,6 +1,6 @@
-# qNFC Manufacturing Runbook
+# Horqrux Manufacturing Runbook
 
-Step-by-step guide to produce physical qNFC cards at a certified card manufacturer.
+Step-by-step guide to produce physical Horqrux cards at a certified card manufacturer.
 
 ## Phase 1: Prepare (you)
 
@@ -8,7 +8,7 @@ Step-by-step guide to produce physical qNFC cards at a certified card manufactur
    ```bash
    export JC_HOME=/path/to/jcdk3.2.2
    cd card && ./build.sh
-   # → card/build/cap/com_qnfc_applet.cap
+   # → card/build/cap/com_horqrux_applet.cap
    ```
 
 2. **Prepare provisioning data**
@@ -25,10 +25,10 @@ Step-by-step guide to produce physical qNFC cards at a certified card manufactur
 
 1. **Load the applet**
    ```bash
-   gp -load card/build/cap/com_qnfc_applet.cap -key <kek>
-   gp -install card/build/cap/com_qnfc_applet.cap
-   gp -install -instantiate -package A0:00:00:03:08:51:4E:46:43 \
-     -applet A0:00:00:03:08:51:4E:46:43:01 -create
+   gp -load card/build/cap/com_horqrux_applet.cap -key <kek>
+   gp -install card/build/cap/com_horqrux_applet.cap
+   gp -install -instantiate -package A0:00:00:03:08:48:52:43:58 \
+     -applet A0:00:00:03:08:48:52:43:58:01 -create
    ```
 
 2. **Burn per-card keys** (via SCP02 secure channel or factory personalization mode)
@@ -43,7 +43,7 @@ Step-by-step guide to produce physical qNFC cards at a certified card manufactur
 1. Antenna: 4-turn etched/printed loop, 13.56 MHz, tuned to 50Ω (see docs/HARDWARE.md)
 2. Chip bonding: wire-bond or flip-chip the SE into the antenna inlay
 3. Laminate: PVC/PET layers, 0.76mm final thickness, ISO 7810 ID-1 size
-4. Print: card art on one side, qNFC branding + UID QR on the other
+4. Print: card art on one side, Horqrux branding + UID QR on the other
 
 ## Phase 4: Certification (lab)
 
