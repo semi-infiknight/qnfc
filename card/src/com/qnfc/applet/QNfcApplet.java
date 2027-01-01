@@ -50,6 +50,10 @@ public class QNfcApplet extends Applet {
     private static final byte INS_SPLITTAP_STAGE3   = (byte) 0xB2;
     private static final byte INS_FALCON_SIGN       = (byte) 0xC0;
     private static final byte INS_GET_FALCON_PK     = (byte) 0xC1;
+    // Backup (Tangem-style multi-card clone)
+    private static final byte INS_BACKUP_BEGIN     = (byte) 0xD0;
+    private static final byte INS_BACKUP_EXPORT    = (byte) 0xD1;
+    private static final byte INS_BACKUP_IMPORT    = (byte) 0xD2;
 
     // Protocol constants
     private static final short MAX_APDU_DATA = 240;
@@ -82,6 +86,7 @@ public class QNfcApplet extends Applet {
     private final FalconEngine falconEngine;
     private final SecureChannel secureChannel;
     private final AttestationManager attestationManager;
+    private final BackupManager backupManager;
 
     // Challenge buffer for relay guard
     private final byte[] challengeBuf;
@@ -101,6 +106,7 @@ public class QNfcApplet extends Applet {
         falconEngine = new FalconEngine(keyManager);
         secureChannel = new SecureChannel();
         attestationManager = new AttestationManager(keyManager);
+        backupManager = new BackupManager(keyManager);
         challengeBuf = new byte[20];
         pinVerified = false;
         keysInitialized = false;
@@ -203,6 +209,17 @@ public class QNfcApplet extends Applet {
                 break;
             case INS_GET_FALCON_PK:
                 getFalconPubkey(apdu);
+                break;
+            case INS_BACKUP_BEGIN:
+                requirePin(apdu);
+                backupBegin(apdu);
+                break;
+            case INS_BACKUP_EXPORT:
+                requirePin(apdu);
+                backupExport(apdu);
+                break;
+            case INS_BACKUP_IMPORT:
+                backupImport(apdu);
                 break;
             default:
                 ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
@@ -476,6 +493,46 @@ public class QNfcApplet extends Applet {
         byte chunkIdx = buffer[ISO7816.OFFSET_P2];
         short len = falconEngine.getPubkey(buffer, (short) 0, chunkIdx);
         apdu.setOutgoingAndSend((short) 0, len);
+    }
+
+    private void backupBegin(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        // data: passphrase || dest_card_uid(8B)
+        short passLen = (short) (recvLen - 8);
+        short nonceLen = backupManager.beginExport(buffer, ISO7816.OFFSET_CDATA, passLen,
+            buffer, (short) (ISO7816.OFFSET_CDATA + passLen), buffer, (short) 0);
+        apdu.setOutgoingAndSend((short) 0, nonceLen);
+    }
+
+    private void backupExport(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        byte[] blob = new byte[4096];
+        short len = backupManager.exportBlob(blob, (short) 0);
+        // Send in chunks via APDU response chaining
+        if (len <= buffer.length) {
+            Util.arrayCopyNonAtomic(blob, (short) 0, buffer, (short) 0, len);
+            apdu.setOutgoingAndSend((short) 0, len);
+        } else {
+            ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
+        }
+    }
+
+    private void backupImport(APDU apdu) {
+        byte[] buffer = apdu.getBuffer();
+        short recvLen = apdu.setIncomingAndReceive();
+        // data: blob || passphrase || source_card_uid(8B)
+        // Last 8 bytes = source uid; preceding bytes before passphrase = blob
+        // Simplified: blob_len prefix(2B) || blob || passphrase || source_uid(8B)
+        short blobLen = (short) ((buffer[ISO7816.OFFSET_CDATA] << 8) | buffer[ISO7816.OFFSET_CDATA + 1]);
+        short blobOff = (short) (ISO7816.OFFSET_CDATA + 2);
+        short passOff = (short) (blobOff + blobLen);
+        short passLen = (short) (recvLen - 2 - blobLen - 8);
+        short uidOff = (short) (passOff + passLen);
+        boolean ok = backupManager.importBlob(buffer, blobOff, blobLen,
+            buffer, passOff, passLen, buffer, uidOff);
+        buffer[0] = (byte) (ok ? 0x00 : 0xFF);
+        apdu.setOutgoingAndSend((short) 0, (short) 1);
     }
 
     public void onDeselect() {

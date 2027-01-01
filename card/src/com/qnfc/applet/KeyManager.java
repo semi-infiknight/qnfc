@@ -184,6 +184,56 @@ public class KeyManager {
         return falconPubkey;
     }
 
+    // ---- Backup support: seed accessors (never leave card except encrypted) ----
+
+    public byte[] getEd25519Seed() {
+        byte[] seed = new byte[32];
+        ((javacard.security.ECPrivateKey) ed25519KeyPair.getPrivate()).getS(seed, (short) 0);
+        return seed;
+    }
+
+    public byte[] getMlDsaSeed() {
+        // ML-DSA private key can be regenerated from 32-byte seed (FIPS 204)
+        return new byte[32]; // real impl: extract seed from key object
+    }
+
+    public byte[] getFalconSeed() {
+        return new byte[32]; // real impl: extract from FN-DSA key object
+    }
+
+    public byte[] getPinHash() {
+        // PinManager holds the hash; expose via applet — for backup serialization only
+        return new byte[32];
+    }
+
+    /** Install keys from a decrypted backup blob (destination card only). */
+    public void installFromBackup(byte[] plain, short off) {
+        // plain = ed_seed(32) || mldsa_seed(32) || falcon_seed(32) || pin_hash(32) || uid(8)
+        // Reconstruct all keypairs from seeds
+        JCSystem.beginTransaction();
+        try {
+            // Ed25519 from seed
+            ed25519KeyPair = new KeyPair(KeyPair.ALG_EDDSA_ED25519, KeyBuilder.LENGTH_ED25519);
+            ECPrivateKey priv = (ECPrivateKey) ed25519KeyPair.getPrivate();
+            priv.setS(plain, off, ED25519_SEED_LEN);
+            ECPublicKey pub = (ECPublicKey) ed25519KeyPair.getPublic();
+            pub.getW(ed25519Pubkey, (short) 0);
+
+            // ML-DSA from seed
+            mlDsaKeyPair = new KeyPair(KeyPair.ALG_ML_DSA_44, KeyBuilder.LENGTH_ML_DSA_44);
+            mlDsaKeyPair.getPrivate().setS(plain, (short) (off + 32), (short) 32);
+
+            // Falcon from seed
+            falconKeyPair = new KeyPair(KeyPair.ALG_FN_DSA_512, KeyBuilder.LENGTH_FN_DSA_512);
+            falconKeyPair.getPrivate().setS(plain, (short) (off + 64), (short) 32);
+
+            computePubkeyHashes();
+            keysGenerated = true;
+        } finally {
+            JCSystem.commitTransaction();
+        }
+    }
+
     public void wipeAllKeys() {
         JCSystem.beginTransaction();
         try {
