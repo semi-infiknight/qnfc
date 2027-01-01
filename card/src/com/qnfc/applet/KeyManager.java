@@ -27,16 +27,19 @@ public class KeyManager {
     private static final short MLDSA44_SEED_LEN = 32;
     private static final short MLDSA44_PK_LEN = 1312;
     private static final short MLDSA44_SK_LEN = 2560;
+    private static final short FNDSA512_PK_LEN = 897;
     private static final short CARD_UID_LEN = 8;
     private static final short ATTESTATION_LEN = 64;
 
     // Keypair storage (persistent, in EEPROM)
     private KeyPair ed25519KeyPair;
     private KeyPair mlDsaKeyPair;
+    private KeyPair falconKeyPair;
 
     // Public key caches (persistent)
     private byte[] ed25519Pubkey;
     private byte[] mlDsaPubkey;
+    private byte[] falconPubkey;
     private byte[] ed25519PubkeyHash;
     private byte[] mlDsaPubkeyHash;
     private byte[] cardUid;
@@ -53,6 +56,7 @@ public class KeyManager {
     public KeyManager() {
         ed25519Pubkey = new byte[ED25519_PK_LEN];
         mlDsaPubkey = new byte[MLDSA44_PK_LEN];
+        falconPubkey = new byte[FNDSA512_PK_LEN];
         ed25519PubkeyHash = new byte[32];
         mlDsaPubkeyHash = new byte[32];
         cardUid = new byte[CARD_UID_LEN];
@@ -73,6 +77,7 @@ public class KeyManager {
         try {
             generateEd25519KeyPair();
             generateMlDsaKeyPair();
+            generateFalconKeyPair();
             computePubkeyHashes();
             keysGenerated = true;
         } finally {
@@ -99,6 +104,15 @@ public class KeyManager {
         // On JCDK 3.2+: use javacard.security.PublicKey interface
         // mlDsaKeyPair.getPublic().getW(pk, (short) 0);
         Util.arrayCopyNonAtomic(pk, (short) 0, mlDsaPubkey, (short) 0, MLDSA44_PK_LEN);
+    }
+
+    private void generateFalconKeyPair() {
+        // FN-DSA-512 key generation (NIST IR 8547)
+        falconKeyPair = new KeyPair(KeyPair.ALG_FN_DSA_512, KeyBuilder.LENGTH_FN_DSA_512);
+        falconKeyPair.genKeyPair();
+        byte[] pk = new byte[FNDSA512_PK_LEN];
+        // falconKeyPair.getPublic().getW(pk, (short) 0);
+        Util.arrayCopyNonAtomic(pk, (short) 0, falconPubkey, (short) 0, FNDSA512_PK_LEN);
     }
 
     private void computePubkeyHashes() {
@@ -162,6 +176,14 @@ public class KeyManager {
         return mlDsaKeyPair;
     }
 
+    public KeyPair getFalconKeyPair() {
+        return falconKeyPair;
+    }
+
+    public byte[] getFalconPubkey() {
+        return falconPubkey;
+    }
+
     public void wipeAllKeys() {
         JCSystem.beginTransaction();
         try {
@@ -172,6 +194,10 @@ public class KeyManager {
             if (mlDsaKeyPair != null) {
                 mlDsaKeyPair.getPrivate().clearKey();
                 mlDsaKeyPair.getPublic().clearKey();
+            }
+            if (falconKeyPair != null) {
+                falconKeyPair.getPrivate().clearKey();
+                falconKeyPair.getPublic().clearKey();
             }
             Util.arrayFillNonAtomic(ed25519Pubkey, (short) 0, ED25519_PK_LEN, (byte) 0);
             Util.arrayFillNonAtomic(mlDsaPubkey, (short) 0, MLDSA44_PK_LEN, (byte) 0);

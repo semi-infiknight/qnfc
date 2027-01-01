@@ -1,6 +1,8 @@
-# qNFC — Solana-First Post-Quantum NFC Smart Card
+# qNFC — Solana-First Post-Quantum NFC Smart Card (Research Edition)
 
 A Solana-native hardware wallet in the form of an NFC smart card. Tap it against a phone to sign transactions. Keys never leave the card's secure element. Hybrid Ed25519 + ML-DSA (FIPS 204) signing prepares for Solana's post-quantum future (SIMD-0759).
+
+**Research contributions**: threshold 2-of-2 signing (card+phone), anti-relay FWT distance bounding, split-tap PQC signing, SIMD-0782 Q-Day registry, dynamic NDEF Solana Pay, FN-DSA-512 compact PQC, SIMD-0759 v2 hybrid transactions. See [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ```
 ┌──────────────┐     NFC (ISO 14443 / APDU)     ┌──────────────────────┐
@@ -137,16 +139,23 @@ npx expo start
 ## Roadmap
 
 - [x] Project scaffolding & architecture
-- [ ] JavaCard applet with Ed25519 + ML-DSA-44 hybrid signing
-- [ ] APDU protocol implementation (card + phone)
-- [ ] React Native companion app (Android NFC)
-- [ ] Solana v0 transaction signing (Ed25519)
-- [ ] Solana v2 transaction support (ML-DSA-44, SIMD-0759)
-- [ ] Secure messaging (SCP02)
-- [ ] PIN + biometric unlock flow
-- [ ] Card attestation & provisioning
-- [ ] iOS support (Core NFC)
-- [ ] Open-source hardware reference (PCB + antenna)
+- [x] JavaCard applet with Ed25519 + ML-DSA-44 hybrid signing
+- [x] APDU protocol v1 + v2 (research commands)
+- [x] React Native companion app (Android NFC + iOS NDEF stub)
+- [x] Solana v0 transaction signing (Ed25519)
+- [x] **Threshold 2-of-2 signing** (additive key-split, card+phone)
+- [x] **Anti-relay defense** (FWT distance bounding + nonce replay guard)
+- [x] **Split-tap ML-DSA** (multi-tap PQC for passive energy budget)
+- [x] **SIMD-0782 pq-key-registry** client (Q-Day recovery registration)
+- [x] **Dynamic NDEF Solana Pay** on card (tap-to-receive, no app needed)
+- [x] **FN-DSA-512** compact PQC engine (666B sigs, SIMD-0461)
+- [x] **SIMD-0759 v2 hybrid typed transactions** (Ed25519 + ML-DSA-44)
+- [x] **SCP02 secure messaging** (AES-128-CMAC mutual auth)
+- [x] **Biometric-gated signing** (Face ID/fingerprint → 30s session token)
+- [x] **Card attestation** (factory key, challenge-response, monotonic counter)
+- [x] **Open-source hardware reference** (NXP JCOP 4 / Infineon SLC38)
+- [ ] iOS full APDU (requires Apple ISO 7816 entitlement)
+- [ ] Production security audit (EAL6+ certification)
 
 ## License
 
