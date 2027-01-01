@@ -1,4 +1,4 @@
-# Contributing to qNFC
+# Contributing to Horqrux
 
 Thanks for helping build the post-quantum NFC card for Solana.
 
@@ -12,7 +12,7 @@ Be respectful, constructive, and security-minded. See [CODE_OF_CONDUCT.md](CODE_
 2. **Pick an area**:
    - `card/` — JavaCard applet (Java, JCDK 3.2+)
    - `mobile/` — React Native app (TypeScript)
-   - `sdk/` — `@qnfc/sdk` package (TypeScript)
+   - `sdk/` — `@horqrux/sdk` package (TypeScript)
    - `backend/` — provisioning service (TypeScript/Express)
    - `docs/` — documentation
 3. **Test**: run the test suite for your package (`npx jest`), typecheck (`npx tsc --noEmit`), build the card (`card/build.sh`)

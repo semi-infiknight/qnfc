@@ -1,5 +1,5 @@
 /**
- * qNFC Provisioning Backend — reference implementation.
+ * Horqrux Provisioning Backend — reference implementation.
  *
  * Runs at the card factory / personalization bureau. Responsibilities:
  *   1. Generate per-card factory keys (attestation Ed25519 keypair + SCP02 card key)

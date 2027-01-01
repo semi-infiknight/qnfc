@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We pledge to make participation in qNFC a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity, experience level, nationality, appearance, race, religion, or sexual identity.
+We pledge to make participation in Horqrux a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity, experience level, nationality, appearance, race, religion, or sexual identity.
 
 ## Our standards
 
@@ -12,7 +12,7 @@ We pledge to make participation in qNFC a harassment-free experience for everyon
 
 ## Enforcement
 
-Report violations to conduct@qnfc.dev. All reports are confidential. Maintainers may warn, temporarily ban, or permanently ban violators.
+Report violations to conduct@horqrux.dev. All reports are confidential. Maintainers may warn, temporarily ban, or permanently ban violators.
 
 ## Attribution
 

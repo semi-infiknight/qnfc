@@ -1,4 +1,4 @@
-package com.qnfc.applet;
+package com.horqrux.applet;
 
 import javacard.framework.APDU;
 import javacard.framework.ISO7816;

@@ -11,7 +11,7 @@
  *   scheme 0x00 = Ed25519 (64B sig, 65B total)
  *   scheme 0x01 = ML-DSA-44 (2,420B sig, 2,421B total)
  *
- * The qNFC card produces both signatures. For v2 PQC transactions, the phone
+ * The Horqrux card produces both signatures. For v2 PQC transactions, the phone
  * uses the ML-DSA-44 typed signature. This is the Q-Day ready path.
  */
 

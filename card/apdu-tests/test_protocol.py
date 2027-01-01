@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-qNFC APDU Protocol Tests — uses a virtual smart card or physical reader
+Horqrux APDU Protocol Tests — uses a virtual smart card or physical reader
 to validate the APDU protocol against the card applet.
 
 Requirements: pip install pyscard
@@ -13,7 +13,7 @@ import argparse
 from smartcard.System import readers
 from smartcard.util import toHexString
 
-QNFC_AID = bytes([0xA0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4E, 0x46, 0x43, 0x01])
+HORQRUX_AID = bytes([0xA0, 0x00, 0x00, 0x03, 0x08, 0x48, 0x52, 0x43, 0x58, 0x01])
 CLA = 0x80
 
 INS_GET_INFO = 0x10
@@ -26,7 +26,7 @@ INS_VERIFY_PIN = 0x50
 
 
 def select_applet(conn):
-    apdu = [0x00, 0xA4, 0x04, 0x00, len(QNFC_AID)] + list(QNFC_AID) + [0x00]
+    apdu = [0x00, 0xA4, 0x04, 0x00, len(HORQRUX_AID)] + list(HORQRUX_AID) + [0x00]
     data, sw1, sw2 = conn.transmit(apdu)
     assert (sw1 << 8 | sw2) == 0x9000, f"SELECT failed: {sw1:02X}{sw2:02X}"
     print(f"[OK] SELECT: {toHexString(data)}")

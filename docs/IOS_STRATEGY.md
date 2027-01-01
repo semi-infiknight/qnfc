@@ -1,4 +1,4 @@
-# iOS Strategy — full qNFC on iPhone
+# iOS Strategy — full Horqrux on iPhone
 
 Tangem works fully on iOS because they hold Apple's NFC entitlement
 (`com.apple.developer.nfc.readersession.iso7816.select-identifiers`),
@@ -7,7 +7,7 @@ which exposes raw ISO-DEP APDU transceive on iPhone.
 ## Path 1: NFC entitlement (preferred, matches Tangem)
 
 1. Enroll in Apple Developer Program ($99/yr)
-2. Request the ISO 7816 entitlement for the qNFC app — Apple grants it for
+2. Request the ISO 7816 entitlement for the Horqrux app — Apple grants it for
    hardware-wallet / security-token use cases (Tangem, Ledger, Yubikey have it)
 3. In Xcode, enable: `NFCReaderUsageDescription` + ISO 7816 AID list
    (`A0000003085 14E464301`) in entitlements

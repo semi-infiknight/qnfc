@@ -1,10 +1,10 @@
-# Privacy Policy — qNFC
+# Privacy Policy — Horqrux
 
 Effective: January 1, 2027
 
 ## What we collect
 
-**Nothing.** qNFC is a non-custodial hardware wallet. The mobile app:
+**Nothing.** Horqrux is a non-custodial hardware wallet. The mobile app:
 
 - Does NOT collect, store, or transmit your private keys (they never leave the card)
 - Does NOT track your transactions, balances, or addresses
@@ -29,4 +29,4 @@ attestation public key only — no personal data.
 
 ## Contact
 
-privacy@qnfc.dev
+privacy@horqrux.dev

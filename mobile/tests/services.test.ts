@@ -2,16 +2,16 @@
  * Mobile unit tests — jest tests for APDU client and Solana service.
  */
 
-import { buildApdu, parseResponse, isSuccess, ApduClient, QNFC_AID } from '../src/services/ApduClient';
+import { buildApdu, parseResponse, isSuccess, ApduClient, HORQRUX_AID } from '../src/services/ApduClient';
 import { SolanaService } from '../src/services/SolanaService';
 
 describe('ApduClient', () => {
   it('builds a correct SELECT APDU', () => {
-    const apdu = buildApdu(0x00, 0xa4, 0x04, 0x00, new Uint8Array(QNFC_AID), 0x00);
+    const apdu = buildApdu(0x00, 0xa4, 0x04, 0x00, new Uint8Array(HORQRUX_AID), 0x00);
     expect(apdu[0]).toBe(0x00);
     expect(apdu[1]).toBe(0xa4);
     expect(apdu[2]).toBe(0x04);
-    expect(apdu.length).toBe(4 + 1 + QNFC_AID.length + 1);
+    expect(apdu.length).toBe(4 + 1 + HORQRUX_AID.length + 1);
   });
 
   it('builds a command with data and Le', () => {

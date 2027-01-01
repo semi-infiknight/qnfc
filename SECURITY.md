@@ -1,12 +1,12 @@
-# Security Policy — qNFC
+# Security Policy — Horqrux
 
 ## Responsible Disclosure
 
-qNFC is an open-source hardware wallet. Security research is welcome.
+Horqrux is an open-source hardware wallet. Security research is welcome.
 
 **Please do NOT open a public GitHub issue for vulnerabilities.**
 
-Report privately to: **security@qnfc.dev** (or via GitHub Security Advisories on this repo).
+Report privately to: **security@horqrux.dev** (or via GitHub Security Advisories on this repo).
 
 ### Scope
 - JavaCard applet (`card/`) — key extraction, signing bypass, APDU protocol flaws

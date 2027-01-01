@@ -1,4 +1,4 @@
-package com.qnfc.applet;
+package com.horqrux.applet;
 
 import javacard.framework.JCSystem;
 import javacard.framework.Util;

@@ -1,4 +1,4 @@
-package com.qnfc.applet;
+package com.horqrux.applet;
 
 import javacard.framework.APDU;
 import javacard.framework.Applet;
@@ -8,19 +8,19 @@ import javacard.framework.JCSystem;
 import javacard.framework.Util;
 
 /**
- * qNFC Main Applet — Solana-first post-quantum NFC smart card.
+ * Horqrux Main Applet — Solana-first post-quantum NFC smart card.
  *
  * Handles APDU dispatch for key generation, hybrid Ed25519 + ML-DSA-44
  * signing of Solana transactions, PIN management, and attestation.
  *
- * AID: A0 00 00 03 08 51 4E 46 43 01
+ * AID: A0 00 00 03 08 48 52 43 58 01
  */
-public class QNfcApplet extends Applet {
+public class HorqruxApplet extends Applet {
 
     // AID
-    private static final byte[] QNFC_AID = {
+    private static final byte[] HORQRUX_AID = {
         (byte) 0xA0, 0x00, 0x00, 0x03, 0x08,
-        0x51, 0x4E, 0x46, 0x43, 0x01
+        0x48, 0x52, 0x43, 0x58, 0x01
     };
 
     // CLA bytes
@@ -94,7 +94,7 @@ public class QNfcApplet extends Applet {
     private boolean pinVerified;
     private boolean keysInitialized;
 
-    private QNfcApplet() {
+    private HorqruxApplet() {
         keyManager = new KeyManager();
         pinManager = new PinManager(MAX_PIN_TRIES);
         signingEngine = new SigningEngine(keyManager);
@@ -110,11 +110,11 @@ public class QNfcApplet extends Applet {
         challengeBuf = new byte[20];
         pinVerified = false;
         keysInitialized = false;
-        register(QNFC_AID, (short) QNFC_AID.length);
+        register(HORQRUX_AID, (short) HORQRUX_AID.length);
     }
 
     public static void install(byte[] bArray, short bOffset, byte bLength) {
-        new QNfcApplet().register(bArray, bOffset, bLength);
+        new HorqruxApplet().register(bArray, bOffset, bLength);
     }
 
     public void process(APDU apdu) {
@@ -230,8 +230,8 @@ public class QNfcApplet extends Applet {
         byte[] buffer = apdu.getBuffer();
         short recvLen = apdu.setIncomingAndReceive();
         short aidLen = buffer[ISO7816.OFFSET_LC];
-        if (!Util.arrayCompare(buffer, ISO7816.OFFSET_CDATA, QNFC_AID, (short) 0, aidLen) == false) {
-            if (aidLen == (short) QNFC_AID.length) {
+        if (!Util.arrayCompare(buffer, ISO7816.OFFSET_CDATA, HORQRUX_AID, (short) 0, aidLen) == false) {
+            if (aidLen == (short) HORQRUX_AID.length) {
                 // Return FCI
                 short fciLen = buildFci(buffer);
                 apdu.setOutgoingAndSend((short) 0, fciLen);
@@ -244,11 +244,11 @@ public class QNfcApplet extends Applet {
     private short buildFci(byte[] buffer) {
         short offset = 0;
         buffer[offset++] = (byte) 0x6F;
-        buffer[offset++] = (byte) (QNFC_AID.length + 2);
+        buffer[offset++] = (byte) (HORQRUX_AID.length + 2);
         buffer[offset++] = (byte) 0x84;
-        buffer[offset++] = (byte) QNFC_AID.length;
-        Util.arrayCopyNonAtomic(QNFC_AID, (short) 0, buffer, offset, (short) QNFC_AID.length);
-        offset += QNFC_AID.length;
+        buffer[offset++] = (byte) HORQRUX_AID.length;
+        Util.arrayCopyNonAtomic(HORQRUX_AID, (short) 0, buffer, offset, (short) HORQRUX_AID.length);
+        offset += HORQRUX_AID.length;
         return offset;
     }
 

@@ -1,4 +1,4 @@
-# qNFC Architecture
+# Horqrux Architecture
 
 ## System Overview
 
@@ -22,7 +22,7 @@
 │  ┌─────────────────────────────────────────────────────────┐    │
 │  │              JavaCard Runtime (JCRE)                      │    │
 │  │  ┌─────────────┐  ┌──────────────┐  ┌────────────────┐  │    │
-│  │  │ QNfcApplet  │  │ ApduProtocol │  │ SigningEngine  │  │    │
+│  │  │ HorqruxApplet  │  │ ApduProtocol │  │ SigningEngine  │  │    │
 │  │  │ (APDU disp.)│→│ (state mach.)│→│ (Ed25519+ML-DSA)│  │    │
 │  │  └─────────────┘  └──────────────┘  └───────┬────────┘  │    │
 │  │                                             ↓            │    │

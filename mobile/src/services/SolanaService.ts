@@ -2,7 +2,7 @@
  * SolanaService — Solana transaction building and submission.
  *
  * Uses @solana/web3.js to build v0 transactions, serialize the message,
- * send it to the qNFC card for hybrid signing, then submit the signed tx.
+ * send it to the Horqrux card for hybrid signing, then submit the signed tx.
  */
 
 import {

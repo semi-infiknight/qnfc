@@ -1,4 +1,4 @@
-# qNFC APDU Protocol Specification v2.0 (Research Edition)
+# Horqrux APDU Protocol Specification v2.0 (Research Edition)
 
 Extends v1.0 with research commands for threshold signing, anti-relay,
 split-tap PQC, dynamic NDEF, and FN-DSA.
@@ -71,7 +71,7 @@ Tap 3: Phone → Card: SPLITTAP_STAGE3
 ## Dynamic NDEF (INS 0xA0)
 
 ```
-Phone → Card: SET_NDEF("solana:<address>?amount=0.1&label=qNFC")
+Phone → Card: SET_NDEF("solana:<address>?amount=0.1&label=Horqrux")
 Card:  writes NDEF Type 4 Tag record → status=0x00
 Result: any NFC phone tapping the card reads the Solana Pay URL
 ```

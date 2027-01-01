@@ -1,7 +1,7 @@
 {
-  "name": "@qnfc/provisioning-backend",
+  "name": "@horqrux/provisioning-backend",
   "version": "1.0.0",
-  "description": "qNFC factory provisioning + attestation backend (reference implementation)",
+  "description": "Horqrux factory provisioning + attestation backend (reference implementation)",
   "main": "dist/index.js",
   "scripts": {
     "start": "ts-node src/index.ts",

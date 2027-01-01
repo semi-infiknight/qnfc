@@ -1,4 +1,4 @@
-package com.qnfc.applet.test;
+package com.horqrux.applet.test;
 
 import com.licel.jcardsim.smartcardio.CardSimulator;
 import com.licel.jcardsim.utils.AIDUtil;
@@ -7,23 +7,23 @@ import javax.smartcardio.CommandAPDU;
 import javax.smartcardio.ResponseAPDU;
 
 /**
- * jCardSim tests — runs the qNFC applet in a simulated JavaCard VM.
+ * jCardSim tests — runs the Horqrux applet in a simulated JavaCard VM.
  * Validates APDU protocol end-to-end without physical hardware.
  *
  * Run: mvn test  (requires jcardsim dependency)
  */
-public class QNfcAppletTest {
+public class HorqruxAppletTest {
 
-    private static final byte[] QNFC_AID_BYTES = {
-        (byte) 0xA0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4E, 0x46, 0x43, 0x01
+    private static final byte[] HORQRUX_AID_BYTES = {
+        (byte) 0xA0, 0x00, 0x00, 0x03, 0x08, 0x48, 0x52, 0x43, 0x58, 0x01
     };
 
     private CardSimulator simulator;
 
     public void setUp() throws Exception {
         simulator = new CardSimulator();
-        AID aid = AIDUtil.createAID(QNFC_AID_BYTES, (short) 0, (byte) QNFC_AID_BYTES.length);
-        simulator.installApplet(aid, com.qnfc.applet.QNfcApplet.class);
+        AID aid = AIDUtil.createAID(HORQRUX_AID_BYTES, (short) 0, (byte) HORQRUX_AID_BYTES.length);
+        simulator.installApplet(aid, com.horqrux.applet.HorqruxApplet.class);
         simulator.selectApplet(aid);
     }
 

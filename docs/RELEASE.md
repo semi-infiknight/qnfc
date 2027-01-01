@@ -1,4 +1,4 @@
-# Release Guide — Shipping qNFC
+# Release Guide — Shipping Horqrux
 
 Three release tracks: **card firmware**, **mobile app**, **GitHub release**.
 
@@ -8,14 +8,14 @@ Three release tracks: **card firmware**, **mobile app**, **GitHub release**.
 # Requires Oracle Java Card Development Kit 3.2+
 export JC_HOME=/path/to/jcdk3.2.2
 cd card && ./build.sh
-# Output: card/build/cap/com_qnfc_applet.cap
+# Output: card/build/cap/com_horqrux_applet.cap
 ```
 
 Deploy to a physical JavaCard (NXP JCOP 4 / Infineon SLC38) via GlobalPlatformPro:
 
 ```bash
-gp -install card/build/cap/com_qnfc_applet.cap
-gp -install -instantiate -package A0:00:00:03:08:51:4E:46:43 -applet A0:00:00:03:08:51:4E:46:43:01 -create
+gp -install card/build/cap/com_horqrux_applet.cap
+gp -install -instantiate -package A0:00:00:03:08:48:52:43:58 -applet A0:00:00:03:08:48:52:43:58:01 -create
 ```
 
 Verify with an ACR122 reader:
@@ -60,9 +60,9 @@ This tags `v1.0.0`, builds the CAP, type-checks the mobile app, pushes the tag, 
 
 Manual equivalent:
 ```bash
-git tag -a v1.0.0 -m "qNFC 1.0.0"
+git tag -a v1.0.0 -m "Horqrux 1.0.0"
 git push origin v1.0.0
-gh release create v1.0.0 --title "qNFC 1.0.0" --notes "..." card/build/cap/*.cap
+gh release create v1.0.0 --title "Horqrux 1.0.0" --notes "..." card/build/cap/*.cap
 ```
 
 ## 4. Hardware manufacturing

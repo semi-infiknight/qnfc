@@ -1,11 +1,11 @@
-# Solana State Compatibility — qNFC works in every state of Solana
+# Solana State Compatibility — Horqrux works in every state of Solana
 
-qNFC detects the network state at runtime and automatically produces the
+Horqrux detects the network state at runtime and automatically produces the
 correct transaction format. One card, one tap — valid in every era of Solana.
 
 ## Compatibility matrix
 
-| Solana state | When | Tx format | Scheme | Max tx size | qNFC behavior |
+| Solana state | When | Tx format | Scheme | Max tx size | Horqrux behavior |
 |--------------|------|-----------|--------|-------------|----------------|
 | **Legacy** | Today (mainnet) | v0 / legacy | Ed25519 (64B sig) | 1,232 B | v0 tx + Ed25519 — ✅ works now |
 | **v1** (SIMD-0296/0385) | Merged | v0 | Ed25519 | 4,096 B | v0 tx + Ed25519 — ✅ works now |
@@ -35,7 +35,7 @@ Phone: SolanaStateService.detectState()  →  probes feature gates + version
 
 ## Hybrid mode (recommended default during transition)
 
-During the Feb 2027 transition, qNFC submits **hybrid v2 transactions**
+During the Feb 2027 transition, Horqrux submits **hybrid v2 transactions**
 carrying both `0x00` (Ed25519) and `0x01` (ML-DSA-44) typed signatures.
 Valid under classical verification now, and under PQC verification after
 the switch — zero migration for the user.

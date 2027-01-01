@@ -36,7 +36,7 @@ export class BiometricService {
    * Prompt biometric and return a session token valid for 30 seconds.
    * Returns null if biometric fails or is unavailable.
    */
-  async authenticate(reason: string = 'Authorize qNFC card signing'): Promise<BiometricGateResult> {
+  async authenticate(reason: string = 'Authorize Horqrux card signing'): Promise<BiometricGateResult> {
     try {
       const result = await LocalAuthentication.authenticateAsync({
         promptMessage: reason,

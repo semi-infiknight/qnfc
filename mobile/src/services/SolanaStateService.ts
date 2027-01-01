@@ -2,7 +2,7 @@
  * SolanaStateService — detects which "state" of Solana the network is in
  * and reports the transaction rules for that state.
  *
- * Solana evolves through discrete states. qNFC must produce a valid
+ * Solana evolves through discrete states. Horqrux must produce a valid
  * transaction in EVERY state:
  *
  *   STATE_LEGACY   — current mainnet: v0/legacy tx, Ed25519, 1,232B limit

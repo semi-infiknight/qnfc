@@ -1,11 +1,11 @@
 /**
- * ApduClient — Low-level APDU command construction and chunking for qNFC card.
+ * ApduClient — Low-level APDU command construction and chunking for Horqrux card.
  *
  * Handles the chunked transaction signing protocol:
  *   SIGN_TX_BEGIN → SIGN_TX_CHUNK* → SIGN_TX_FINALIZE
  */
 
-export const QNFC_AID = [0xa0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4e, 0x46, 0x43, 0x01];
+export const HORQRUX_AID = [0xa0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4e, 0x46, 0x43, 0x01];
 
 export const CLA = {
   ISO: 0x00,
@@ -102,7 +102,7 @@ export class ApduClient {
   constructor(private transceive: TransceiveFn) {}
 
   async selectApplet(): Promise<void> {
-    const apdu = buildApdu(CLA.ISO, 0xa4, 0x04, 0x00, new Uint8Array(QNFC_AID), 0x00);
+    const apdu = buildApdu(CLA.ISO, 0xa4, 0x04, 0x00, new Uint8Array(HORQRUX_AID), 0x00);
     const raw = await this.transceive(apdu);
     const { sw } = parseResponse(raw);
     if (!isSuccess(sw)) {

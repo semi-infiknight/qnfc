@@ -1,14 +1,14 @@
-# App Store Metadata — qNFC
+# App Store Metadata — Horqrux
 
 ## Google Play Store
 
-**App name:** qNFC — Solana Card Wallet
+**App name:** Horqrux — Solana Card Wallet
 
 **Short description (80 chars):**
 Tap your post-quantum NFC card to sign Solana transactions.
 
 **Full description:**
-qNFC turns a post-quantum NFC smart card into your Solana hardware wallet. Tap the card against your phone to sign — keys never leave the card's EAL6+ secure element.
+Horqrux turns a post-quantum NFC smart card into your Solana hardware wallet. Tap the card against your phone to sign — keys never leave the card's EAL6+ secure element.
 
 Features:
 • Hybrid signing: Ed25519 + ML-DSA-44 (FIPS 204) + FN-DSA-512
@@ -26,7 +26,7 @@ Non-custodial. Open source (MIT). Devnet by default — set your own RPC.
 
 ## Apple App Store
 
-**App name:** qNFC — Solana Card Wallet
+**App name:** Horqrux — Solana Card Wallet
 **Subtitle:** Post-quantum NFC card signing
 
 iOS supports reading the card's NDEF (Solana Pay) via Core NFC. Full APDU signing requires Apple's ISO 7816 entitlement (pending).

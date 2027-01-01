@@ -1,20 +1,20 @@
-# @qnfc/sdk
+# @horqrux/sdk
 
-qNFC SDK — sign Solana transactions with a post-quantum NFC smart card from any app. The open-source equivalent of the Tangem SDK.
+Horqrux SDK — sign Solana transactions with a post-quantum NFC smart card from any app. The open-source equivalent of the Tangem SDK.
 
 ## Install
 
 ```bash
-npm install @qnfc/sdk
+npm install @horqrux/sdk
 # peer: npm install react-native-nfc-manager
 ```
 
 ## Usage
 
 ```typescript
-import { QNfcCard } from '@qnfc/sdk';
+import { HorqruxCard } from '@horqrux/sdk';
 
-const card = new QNfcCard();
+const card = new HorqruxCard();
 
 // 1. Tap card → get Solana address
 const address = await card.getAddress();

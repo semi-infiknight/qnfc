@@ -96,7 +96,7 @@ export class SolanaFeatures {
 
   /**
    * Send a transaction with priority fee (micro-lamports per CU).
-   * Solana-native: keeps qNFC txs fast during congestion — a real
+   * Solana-native: keeps Horqrux txs fast during congestion — a real
    * advantage over generic multi-chain wallets.
    */
   async sendWithPriorityFee(

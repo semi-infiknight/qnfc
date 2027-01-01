@@ -1,6 +1,6 @@
-# qNFC APDU Protocol Specification v1.0
+# Horqrux APDU Protocol Specification v1.0
 
-Communication between the phone (host) and the qNFC card applet over ISO-DEP (NFC Type 4 / ISO 7816-4).
+Communication between the phone (host) and the Horqrux card applet over ISO-DEP (NFC Type 4 / ISO 7816-4).
 
 ## Transport
 
@@ -12,8 +12,8 @@ Communication between the phone (host) and the qNFC card applet over ISO-DEP (NF
 ## AID
 
 ```
-A0 00 00 03 08 00 00 10 00 51 4E 46 43 01
-│  │  │  │  │  │  │  │  │  │  │  │  │  │  │  └── Applet ID (QNFC v1)
+A0 00 00 03 08 00 00 10 00 48 52 43 58 01
+│  │  │  │  │  │  │  │  │  │  │  │  │  │  │  └── Applet ID (HORQRUX v1)
 │  │  │  │  │  │  │  │  │  │  │  │  │  │  └─── RID continuation
 │  │  │  │  │  │  │  │  │  │  │  │  │  └─── "10 00" registered
 │  │  │  │  │  │  │  │  │  │  │  │  └─── Application provider
@@ -23,13 +23,13 @@ A0 00 00 03 08 00 00 10 00 51 4E 46 43 01
 └─── ISO 7816-5 registered application provider
 ```
 
-Short form: `A0 00 00 03 08 51 4E 46 43 01` (selectable by 8-byte AID).
+Short form: `A0 00 00 03 08 48 52 43 58 01` (selectable by 8-byte AID).
 
 ## CLA Byte
 
 ```
 0x00  Standard ISO 7816 CLA
-0x80  Proprietary CLA (qNFC-specific commands)
+0x80  Proprietary CLA (Horqrux-specific commands)
 ```
 
 ## Command Summary
@@ -54,8 +54,8 @@ Short form: `A0 00 00 03 08 51 4E 46 43 01` (selectable by 8-byte AID).
 ### SELECT (0xA4)
 
 ```
-C-APDU: 00 A4 04 00 08 A0 00 00 03 08 51 4E 46 43 01 00
-R-APDU: 6F 0A 84 08 A0 00 00 03 08 51 4E 46 43 01 9000
+C-APDU: 00 A4 04 00 08 A0 00 00 03 08 48 52 43 58 01 00
+R-APDU: 6F 0A 84 08 A0 00 00 03 08 48 52 43 58 01 9000
 ```
 
 ### GET_INFO (0x10)

@@ -1,4 +1,4 @@
-package com.qnfc.applet;
+package com.horqrux.applet;
 
 import javacard.framework.JCSystem;
 import javacard.framework.Util;
@@ -11,7 +11,7 @@ import javacard.security.RandomData;
 import javacard.security.Signature;
 
 /**
- * Card attestation — proves the card is a genuine qNFC device with keys
+ * Card attestation — proves the card is a genuine Horqrux device with keys
  * generated inside the secure element.
  *
  * Research basis: Android Key Attestation / Apple DeviceCheck model, adapted

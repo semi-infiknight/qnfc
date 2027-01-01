@@ -1,6 +1,6 @@
-# qNFC Open-Source Hardware Reference
+# Horqrux Open-Source Hardware Reference
 
-This document specifies the reference hardware design for building a qNFC card.
+This document specifies the reference hardware design for building a Horqrux card.
 The design targets a standard ISO/IEC 14443-4 NFC Type 4 Tag form factor
 (85.60 × 53.98 mm, credit card size) with a JavaCard-compatible secure element.
 
@@ -59,7 +59,7 @@ via ISO/IEC 14443-4 (ISO-DEP). No external power needed.
 ## Manufacturing Notes
 
 1. **Lamination**: Cold-laminate the inlay (chip + antenna) between PVC layers
-2. **Personalization**: Load the qNFC applet via GlobalPlatform (gp) before lamination
+2. **Personalization**: Load the Horqrux applet via GlobalPlatform (gp) before lamination
 3. **Provisioning**: Burn factory attestation key + card key during personalization
 4. **Testing**: Verify with `card/apdu-tests/test_protocol.py` via an ACR122 reader
 
