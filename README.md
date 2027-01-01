@@ -37,28 +37,15 @@ A Solana-native hardware wallet in the form of an NFC smart card. Tap it against
 ```
 qNFC/
 ├── card/                  JavaCard applet (runs on the secure element)
-│   └── src/com/qnfc/applet/
-│       ├── QNfcApplet.java       Main applet: APDU dispatcher
-│       ├── KeyManager.java       Ed25519 + ML-DSA key lifecycle
-│       ├── SigningEngine.java    Hybrid signing engine
-│       ├── ApduProtocol.java     Command handler state machine
-│       └── PinManager.java       PIN / retry counter
-├── mobile/                React Native (Expo) companion app
-│   └── src/
-│       ├── services/
-│       │   ├── NfcService.ts     IsoDep NFC transport (Android)
-│       │   ├── ApduClient.ts     APDU command construction & chunking
-│       │   ├── CardService.ts    High-level card operations
-│       │   └── SolanaService.ts  Transaction building & submission
-│       ├── screens/              UI screens
-│       └── components/           Reusable UI components
-├── protocol/              APDU protocol specification
-│   └── APDU_PROTOCOL.md
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── SECURITY.md
-│   └── SOLANA_INTEGRATION.md
-└── scripts/               Build & deploy tooling
+│   └── src/com/qnfc/applet/   10 classes: applet, keys, signing, threshold, relay, split-tap, NDEF, Falcon, SCP02, attestation
+├── sdk/                   @qnfc/sdk — npm package for third-party app integration (Tangem-SDK equivalent)
+├── mobile/                React Native (Expo) companion app — onboarding, wallet, signing, settings
+├── backend/               Provisioning + attestation backend (reference, Express + SQLite)
+├── web/                   Landing page + app store metadata
+├── protocol/              APDU protocol v1 + v2 specs
+├── docs/                  Architecture, security, research, Solana integration, hardware, release guide
+├── scripts/               Build, deploy, release, manufacturing runbook
+└── .github/workflows/     CI: card build + jCardSim, SDK tests, mobile tests, backend tests, release
 ```
 
 ## APDU Protocol Overview
@@ -139,23 +126,23 @@ npx expo start
 ## Roadmap
 
 - [x] Project scaffolding & architecture
-- [x] JavaCard applet with Ed25519 + ML-DSA-44 hybrid signing
+- [x] JavaCard applet: Ed25519 + ML-DSA-44 + FN-DSA-512 hybrid PQC signing
 - [x] APDU protocol v1 + v2 (research commands)
-- [x] React Native companion app (Android NFC + iOS NDEF stub)
-- [x] Solana v0 transaction signing (Ed25519)
-- [x] **Threshold 2-of-2 signing** (additive key-split, card+phone)
-- [x] **Anti-relay defense** (FWT distance bounding + nonce replay guard)
-- [x] **Split-tap ML-DSA** (multi-tap PQC for passive energy budget)
-- [x] **SIMD-0782 pq-key-registry** client (Q-Day recovery registration)
-- [x] **Dynamic NDEF Solana Pay** on card (tap-to-receive, no app needed)
-- [x] **FN-DSA-512** compact PQC engine (666B sigs, SIMD-0461)
-- [x] **SIMD-0759 v2 hybrid typed transactions** (Ed25519 + ML-DSA-44)
-- [x] **SCP02 secure messaging** (AES-128-CMAC mutual auth)
-- [x] **Biometric-gated signing** (Face ID/fingerprint → 30s session token)
-- [x] **Card attestation** (factory key, challenge-response, monotonic counter)
-- [x] **Open-source hardware reference** (NXP JCOP 4 / Infineon SLC38)
+- [x] React Native companion app with onboarding + Android NFC + iOS NDEF stub
+- [x] `@qnfc/sdk` — npm package for third-party integration
+- [x] Provisioning + attestation backend (reference)
+- [x] Unit tests: jCardSim (card), jest (sdk/mobile/backend)
+- [x] CI pipeline: build + test + release on tag
+- [x] Threshold 2-of-2, anti-relay, split-tap ML-DSA, Q-Day registry, dynamic NDEF, v2 hybrid tx
+- [x] SCP02 secure channel, biometric gate, card attestation
+- [x] Legal: SECURITY.md (disclosure), PRIVACY.md, TERMS.md, MIT LICENSE
+- [x] Landing page + app store metadata
+- [x] Manufacturing runbook (docs/HARDWARE.md + scripts/manufacturing/RUNBOOK.md)
+- [x] Open-source hardware reference (NXP JCOP 4 / Infineon SLC38)
+- [ ] Common Criteria EAL6+ product certification (requires funded lab engagement)
+- [ ] EMVCo certification (if payment-brand use case)
 - [ ] iOS full APDU (requires Apple ISO 7816 entitlement)
-- [ ] Production security audit (EAL6+ certification)
+- [ ] Third-party security audit (funded)
 
 ## License
 
