@@ -140,8 +140,8 @@ npx expo start
 
 - [x] Project scaffolding & architecture
 - [x] JavaCard applet with Ed25519 + ML-DSA-44 hybrid signing
-- [x] APDU protocol v1 (card + phone)
-- [x] React Native companion app (Android NFC)
+- [x] APDU protocol v1 + v2 (research commands)
+- [x] React Native companion app (Android NFC + iOS NDEF stub)
 - [x] Solana v0 transaction signing (Ed25519)
 - [x] **Threshold 2-of-2 signing** (additive key-split, card+phone)
 - [x] **Anti-relay defense** (FWT distance bounding + nonce replay guard)
@@ -150,11 +150,12 @@ npx expo start
 - [x] **Dynamic NDEF Solana Pay** on card (tap-to-receive, no app needed)
 - [x] **FN-DSA-512** compact PQC engine (666B sigs, SIMD-0461)
 - [x] **SIMD-0759 v2 hybrid typed transactions** (Ed25519 + ML-DSA-44)
-- [ ] Secure messaging (SCP02) — production hardening
-- [ ] PIN + biometric unlock flow
-- [ ] Card attestation & provisioning
-- [ ] iOS support (Core NFC)
-- [ ] Open-source hardware reference (PCB + antenna)
+- [x] **SCP02 secure messaging** (AES-128-CMAC mutual auth)
+- [x] **Biometric-gated signing** (Face ID/fingerprint → 30s session token)
+- [x] **Card attestation** (factory key, challenge-response, monotonic counter)
+- [x] **Open-source hardware reference** (NXP JCOP 4 / Infineon SLC38)
+- [ ] iOS full APDU (requires Apple ISO 7816 entitlement)
+- [ ] Production security audit (EAL6+ certification)
 
 ## License
 

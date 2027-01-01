@@ -80,6 +80,8 @@ public class QNfcApplet extends Applet {
     private final NdefManager ndefManager;
     private final SplitTapPqc splitTapPqc;
     private final FalconEngine falconEngine;
+    private final SecureChannel secureChannel;
+    private final AttestationManager attestationManager;
 
     // Challenge buffer for relay guard
     private final byte[] challengeBuf;
@@ -97,6 +99,8 @@ public class QNfcApplet extends Applet {
         ndefManager = new NdefManager();
         splitTapPqc = new SplitTapPqc(keyManager);
         falconEngine = new FalconEngine(keyManager);
+        secureChannel = new SecureChannel();
+        attestationManager = new AttestationManager(keyManager);
         challengeBuf = new byte[20];
         pinVerified = false;
         keysInitialized = false;
@@ -373,9 +377,8 @@ public class QNfcApplet extends Applet {
 
     private void getAttestation(APDU apdu) {
         byte[] buffer = apdu.getBuffer();
-        byte[] attestation = keyManager.getAttestationData();
-        short len = (short) attestation.length;
-        Util.arrayCopyNonAtomic(attestation, (short) 0, buffer, (short) 0, len);
+        short recvLen = apdu.setIncomingAndReceive();
+        short len = attestationManager.attest(buffer, ISO7816.OFFSET_CDATA, buffer, (short) 0);
         apdu.setOutgoingAndSend((short) 0, len);
     }
 
