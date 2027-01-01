@@ -1,0 +1,26 @@
+{
+  "name": "@qnfc/provisioning-backend",
+  "version": "1.0.0",
+  "description": "qNFC factory provisioning + attestation backend (reference implementation)",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "build": "tsc",
+    "test": "jest"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.0",
+    "tweetnacl": "^1.0.3",
+    "bs58": "^6.0.0",
+    "better-sqlite3": "^11.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "ts-node": "^10.9.2",
+    "jest": "^29.7.0",
+    "@types/express": "^4.17.21",
+    "@types/better-sqlite3": "^7.6.12"
+  }
+}

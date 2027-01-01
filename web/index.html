@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>qNFC — Post-Quantum NFC Card for Solana</title>
+<meta name="description" content="Tap to sign. Open-source post-quantum NFC smart card for Solana. Ed25519 + ML-DSA-44 + FN-DSA-512 hybrid signing on a secure element.">
+<style>
+  :root { --bg:#0a0a0f; --green:#14F195; --purple:#9945FF; --text:#e0e0e0; --muted:#888; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,system-ui,sans-serif; line-height:1.6; }
+  .hero { text-align:center; padding:80px 24px 40px; }
+  .logo { font-size:72px; font-weight:800; color:var(--green); }
+  .tagline { font-size:20px; color:var(--purple); margin:8px 0 24px; }
+  .cta { display:inline-block; background:var(--green); color:var(--bg); padding:14px 32px; border-radius:12px; text-decoration:none; font-weight:700; margin:8px; }
+  .cta.ghost { background:transparent; border:1px solid var(--green); color:var(--green); }
+  .features { max-width:900px; margin:0 auto; padding:40px 24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+  .card { background:#16161f; border-radius:16px; padding:24px; }
+  .card h3 { color:var(--green); margin-bottom:8px; font-size:17px; }
+  .card p { color:var(--muted); font-size:14px; }
+  .compare { max-width:900px; margin:0 auto; padding:40px 24px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { padding:10px; text-align:center; border-bottom:1px solid #222; }
+  th { color:var(--purple); }
+  td:first-child, th:first-child { text-align:left; }
+  .yes { color:var(--green); } .no { color:#555; }
+  footer { text-align:center; padding:40px; color:var(--muted); font-size:13px; }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo">qNFC</div>
+  <div class="tagline">The post-quantum NFC card for Solana. Tap to sign.</div>
+  <a class="cta" href="https://github.com/semi-infiknight/qnfc">View on GitHub</a>
+  <a class="cta ghost" href="https://github.com/semi-infiknight/qnfc/blob/main/docs/RELEASE.md">Get a dev card</a>
+</div>
+
+<div class="features">
+  <div class="card"><h3>🔐 Hybrid PQC on-card</h3><p>Ed25519 + ML-DSA-44 (FIPS 204) + FN-DSA-512 signatures generated inside the EAL6+ secure element. Keys never leave the chip.</p></div>
+  <div class="card"><h3>🤝 Threshold 2-of-2</h3><p>Your key is split between card and phone. Steal one — funds are still safe. Neither device alone can sign.</p></div>
+  <div class="card"><h3>🛰️ Anti-relay</h3><p>FWT distance bounding detects relay attacks. Per-APDU round-trip timing + monotonic nonce replay guard.</p></div>
+  <div class="card"><h3>👆 Split-tap ML-DSA</h3><p>Quantum-safe signing split across 3 NFC taps — the first PQC design that fits a passive card's energy budget.</p></div>
+  <div class="card"><h3>🛡️ Q-Day ready</h3><p>SIMD-0782 pq-key-registry registration + SIMD-0759 v2 hybrid transactions. No firmware update needed at cutover.</p></div>
+  <div class="card"><h3>💳 Tap-to-receive</h3><p>Dynamic NDEF Solana Pay URL on the card. Any NFC phone can tap and pay — no app required.</p></div>
+</div>
+
+<div class="compare">
+  <h2 style="color:var(--purple);margin-bottom:16px;">vs the field</h2>
+  <table>
+    <tr><th></th><th>qNFC</th><th>Tangem</th><th>Solflare Shield</th><th>Ledger</th></tr>
+    <tr><td>Open source</td><td class="yes">✅</td><td class="no">App only</td><td class="no">❌</td><td class="no">Partial</td></tr>
+    <tr><td>NFC tap-to-sign</td><td class="yes">✅</td><td class="yes">✅</td><td class="yes">✅</td><td class="no">❌</td></tr>
+    <tr><td>PQC on the card</td><td class="yes">✅</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td></tr>
+    <tr><td>Threshold 2-of-2</td><td class="yes">✅</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td></tr>
+    <tr><td>Anti-relay</td><td class="yes">✅</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td></tr>
+    <tr><td>Q-Day registry</td><td class="yes">✅</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td></tr>
+    <tr><td>Solana-native</td><td class="yes">✅</td><td class="yes">✅</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+  </table>
+</div>
+
+<footer>
+  <p><a href="https://github.com/semi-infiknight/qnfc">GitHub</a> ·
+  <a href="https://github.com/semi-infiknight/qnfc/blob/main/docs/RESEARCH.md">Research</a> ·
+  <a href="https://github.com/semi-infiknight/qnfc/blob/main/SECURITY.md">Security</a> ·
+  <a href="https://github.com/semi-infiknight/qnfc/blob/main/LICENSE">MIT</a></p>
+  <p>Non-custodial. Your keys, your card, your risk.</p>
+</footer>
+</body>
+</html>

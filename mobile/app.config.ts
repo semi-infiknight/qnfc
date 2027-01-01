@@ -38,6 +38,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   ],
   extra: {
-    rpcUrl: 'https://api.devnet.solana.com',
+    rpcUrl: process.env.EXPO_PUBLIC_RPC_URL ?? 'https://api.devnet.solana.com',
+    cluster: process.env.EXPO_PUBLIC_CLUSTER ?? 'devnet',
   },
 });
