@@ -1,149 +1,186 @@
-# qNFC — Solana-First Post-Quantum NFC Smart Card (Research Edition)
+<div align="center">
 
-A Solana-native hardware wallet in the form of an NFC smart card. Tap it against a phone to sign transactions. Keys never leave the card's secure element. Hybrid Ed25519 + ML-DSA (FIPS 204) signing prepares for Solana's post-quantum future (SIMD-0759).
+# qNFC
 
-**Research contributions**: threshold 2-of-2 signing (card+phone), anti-relay FWT distance bounding, split-tap PQC signing, SIMD-0782 Q-Day registry, dynamic NDEF Solana Pay, FN-DSA-512 compact PQC, SIMD-0759 v2 hybrid transactions. See [docs/RESEARCH.md](docs/RESEARCH.md).
+### The post-quantum NFC card for Solana. Tap to sign.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Security](https://img.shields.io/badge/security-disclosure-blue.svg)](SECURITY.md)
+[![Solana](https://img.shields.io/badge/Solana-native-14F195?logo=solana)](docs/SOLANA_INTEGRATION.md)
+[![Post-Quantum](https://img.shields.io/badge/PQC-ML--DSA--44%20%2B%20FN--DSA--512-9945FF)](#post-quantum-ready)
+
+<img src="web/banner.svg" alt="qNFC" width="100%"/>
+
+**qNFC** is an open-source hardware wallet in the shape of an NFC card.
+Keys are generated inside an EAL6+ secure element and **never leave the chip**.
+Tap the card against your phone to sign Solana transactions — with
+**Ed25519 today** and **ML-DSA-44 / FN-DSA-512 post-quantum signatures on the
+same card** for when Solana goes quantum-safe (Feb 2027).
+
+[Get a dev card](#quick-start) · [Read the research](docs/RESEARCH.md) · [SDK for developers](sdk/README.md) · [Security policy](SECURITY.md)
+
+</div>
+
+---
+
+## Why qNFC
+
+| | qNFC | Tangem | Solflare Shield | Ledger |
+|---|:---:|:---:|:---:|:---:|
+| Open source (card + app + SDK) | ✅ MIT | ⚠️ app only | ❌ | ⚠️ partial |
+| NFC tap-to-sign | ✅ | ✅ | ✅ | ❌ |
+| Post-quantum **on the card** | ✅ ML-DSA-44 + FN-DSA-512 | ❌ frozen firmware | ❌ | ❌ |
+| Threshold 2-of-2 (card + phone) | ✅ | ❌ | ❌ | ❌ |
+| Anti-relay (FWT distance bounding) | ✅ | ❌ | ❌ | ❌ |
+| Q-Day recovery registered (SIMD-0782) | ✅ | ❌ | ❌ | ❌ |
+| Split-tap PQC signing | ✅ | ❌ | ❌ | ❌ |
+| Tap-to-receive (NDEF Solana Pay) | ✅ | ❌ | ❌ | ❌ |
+| Solana-native depth (priority fees, Jupiter, staking) | ✅ | ⚠️ | ✅ | ⚠️ |
+| Works in **every** Solana state (legacy→PQC→Q-Day) | ✅ | ❌ | ❌ | ❌ |
+
+**One card. Every era of Solana.** See [Solana state compatibility](docs/SOLANA_STATE_COMPATIBILITY.md).
+
+---
+
+## How it works
 
 ```
-┌──────────────┐     NFC (ISO 14443 / APDU)     ┌──────────────────────┐
-│              │  ═══════════════════════════════  │   NFC Smart Card     │
-│  Phone App   │  SELECT AID → GET_PUBKEY →       │  ┌────────────────┐  │
-│  (React      │  SIGN_TX (chunked) → signature   │  │  JavaCard      │  │
-│   Native)    │                                  │  │  Applet        │  │
-│              │  ←── Ed25519 sig + ML-DSA sig ── │  │  ┌──────────┐  │  │
-└──────────────┘                                  │  │  │ Ed25519  │  │  │
-                                                  │  │  │ keypair  │  │  │
-                                                  │  │  ├──────────┤  │  │
-                                                  │  │  │ ML-DSA   │  │  │
-                                                  │  │  │ keypair  │  │  │
-                                                  │  │  └──────────┘  │  │
-                                                  │  │  Secure Element│  │
-                                                  │  └────────────────┘  │
-                                                  │   EAL5+/EAL6+ chip   │
-                                                  └──────────────────────┘
+┌──────────────┐     NFC tap (ISO 14443-4)      ┌──────────────────────┐
+│   Phone app  │  ═══════════════════════════   │    NFC Smart Card     │
+│  (React      │   SELECT → GET_PUBKEY →        │  ┌────────────────┐  │
+│   Native)    │   SIGN_TX (chunked) → sigs     │  │  JavaCard      │  │
+│              │                               │  │  Applet        │  │
+└──────────────┘                               │  │  ┌──────────┐  │  │
+                                               │  │  │ Ed25519  │  │  │
+                                               │  │  │ ML-DSA-44│  │  │
+                                               │  │  │ FN-DSA   │  │  │
+                                               │  │  └──────────┘  │  │
+                                               │  │  EAL6+ SE      │  │
+                                               │  └────────────────┘  │
+                                               └──────────────────────┘
+        One tap → card returns Ed25519 (64B) + ML-DSA-44 (2,420B) + FN-DSA-512 (666B)
 ```
 
-## Why
+The phone builds the Solana transaction, streams it to the card over NFC in
+≤240-byte APDU chunks, and the card signs inside the secure element. The app
+submits the result to Solana. Full flow: [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-| Existing option | Limitation | qNFC approach |
-|---|---|---|
-| Tangem card | Firmware not updatable; PQC done in phone app, not on-card | Keys and PQC signing both live in the card's secure element |
-| Solflare Shield | Proprietary, closed source | Open-source JavaCard applet + open mobile app |
-| Ledger (USB/Bluetooth) | Not tap-to-sign; no NFC | NFC Type 4 / ISO-DEP tap against phone |
-| Cryptnox card | Ethereum-focused | Solana-first: native v0/v2 transaction signing, SIMD-0759 ML-DSA-44 |
+---
 
-## Architecture
+## Quick start
+
+### Card firmware
+```bash
+export JC_HOME=/path/to/jcdk3.2   # Oracle Java Card Development Kit
+cd card && ./build.sh             # → card/build/cap/qnfc.cap
+gp -install card/build/cap/qnfc.cap   # flash to NXP JCOP 4 / Infineon SLC38
+```
+
+### Mobile app (Android — full NFC APDU)
+```bash
+cd mobile && npm install
+npx expo run:android               # dev build on an NFC phone
+# or production:
+eas build --platform android --profile production
+```
+
+### SDK (integrate into any app)
+```bash
+npm install @qnfc/sdk
+```
+```ts
+import { QNfcCard } from '@qnfc/sdk';
+const card = new QNfcCard();
+const address = await card.getAddress();              // tap
+const sigs = await card.signTransaction(msgBytes);      // tap → Ed25519 + ML-DSA-44
+```
+
+---
+
+## Post-quantum ready
+
+Solana activates post-quantum signatures on mainnet in **February 2027**
+(SIMD-0759, v2 typed transactions, ML-DSA-44). qNFC cards are already ready:
+
+- **ML-DSA-44** (FIPS 204) signed on the secure element — scheme `0x01` in v2 txs
+- **FN-DSA-512** (Falcon, 666B sigs) — compatible with Blueshift Afterglow and SIMD-0461
+- **Hybrid v2 transactions** — Ed25519 (`0x00`) + ML-DSA-44 (`0x01`) in one tx, valid before and after the switch
+- **Q-Day insurance** — card's PQ pubkey pre-registered in the SIMD-0782 pq-key-registry; at cutover the wallet recovers automatically (scheme `0xFE`), no firmware update
+- **Split-tap ML-DSA** — quantum-safe signing split across 3 NFC taps for passive cards
+
+Details: [RESEARCH.md](docs/RESEARCH.md) · [SOLANA_STATE_COMPATIBILITY.md](docs/SOLANA_STATE_COMPATIBILITY.md)
+
+---
+
+## Security
+
+- Keys generated and stored in an **EAL6+ secure element** — non-exportable
+- **SCP02 secure channel** (AES-128-CMAC mutual auth) for all sensitive APDUs
+- **PIN** (salted SHA-256, 5-try lockout) + optional **biometric gate** on the phone
+- **Anti-relay**: FWT distance bounding + monotonic nonce replay guard
+- **Threshold 2-of-2** (optional): key split between card and phone — neither alone can sign
+- **Card attestation**: factory-signed challenge-response, verifiable against the provisioning backend
+
+Threat model: [docs/SECURITY.md](docs/SECURITY.md) · Report vulnerabilities: [SECURITY.md](SECURITY.md) (72h ack, 90d fix, safe harbor)
+
+---
+
+## Repo map
 
 ```
 qNFC/
-├── card/                  JavaCard applet (runs on the secure element)
-│   └── src/com/qnfc/applet/   10 classes: applet, keys, signing, threshold, relay, split-tap, NDEF, Falcon, SCP02, attestation
-├── sdk/                   @qnfc/sdk — npm package for third-party app integration (Tangem-SDK equivalent)
-├── mobile/                React Native (Expo) companion app — onboarding, wallet, signing, settings
-├── backend/               Provisioning + attestation backend (reference, Express + SQLite)
-├── web/                   Landing page + app store metadata
-├── protocol/              APDU protocol v1 + v2 specs
-├── docs/                  Architecture, security, research, Solana integration, hardware, release guide
-├── scripts/               Build, deploy, release, manufacturing runbook
-└── .github/workflows/     CI: card build + jCardSim, SDK tests, mobile tests, backend tests, release
+├── card/        JavaCard applet — 10 classes (signing, threshold, relay, backup, PQC)
+├── sdk/         @qnfc/sdk — npm package for third-party apps
+├── mobile/      React Native app — onboarding, wallet, swaps, staking
+├── backend/     Provisioning + attestation service (reference)
+├── web/         Landing page + app store metadata
+├── protocol/    APDU protocol v1 + v2 specs
+├── docs/        Architecture · Research · Hardware · Release · Comparisons
+└── scripts/     Build · deploy · release · manufacturing runbook
 ```
 
-## APDU Protocol Overview
+## Documentation
 
-| INS | Command | Description |
-|-----|---------|-------------|
-| `0xA4` | SELECT | Select the qNFC applet by AID |
-| `0x10` | GET_INFO | Firmware version, supported schemes, card UID |
-| `0x20` | GENERATE_KEYS | Generate Ed25519 + ML-DSA-44 keypairs on-card |
-| `0x22` | IMPORT_SEED | Import from BIP-39 mnemonic (Ed25519 path) |
-| `0x30` | GET_PUBKEY | Return Ed25519 pubkey (32B) + ML-DSA pubkey (1312B) |
-| `0x40` | SIGN_TX_BEGIN | Start signing session, send tx metadata |
-| `0x41` | SIGN_TX_CHUNK | Stream transaction bytes (chunked, up to 240B/APDU) |
-| `0x42` | SIGN_TX_FINALIZE | Finalize: card returns Ed25519 sig (64B) + ML-DSA sig (2420B) |
-| `0x50` | VERIFY_PIN | PIN verification (with secure messaging) |
-| `0x60` | RESET | Factory reset (requires PIN + confirmation) |
-| `0x70` | GET_ATTESTATION | Return device attestation cert chain |
-
-See [protocol/APDU_PROTOCOL.md](protocol/APDU_PROTOCOL.md) for the full specification.
-
-## Hybrid Signing (Ed25519 + ML-DSA)
-
-Every transaction is signed with **both** schemes:
-
-1. **Ed25519** (64-byte sig) — works on Solana today (v0 transactions)
-2. **ML-DSA-44** (2,420-byte sig, FIPS 204) — post-quantum, enabled via SIMD-0759 v2 transactions
-
-The card returns both signatures. The phone app submits a v0 transaction with the Ed25519 sig now, and can submit a v2 transaction with the ML-DSA sig when the network activates PQC. This gives forward compatibility without a card firmware update.
-
-## Card Requirements
-
-- JavaCard 3.0.5+ (3.1+ recommended for PQC APIs)
-- NFC Forum Type 4 Tag compliant (ISO/IEC 14443-4 / ISO-DEP)
-- Secure element: NXP JCOP, Infineon SLC27/SLC38, or ST SAFEN'TN
-- Minimum 16 KB EEPROM for key storage + 4 KB RAM for ML-DSA working memory
-- EAL5+ / EAL6+ certified chip
-
-## Mobile App
-
-- React Native (Expo) — Android primary (full IsoDep APDU support)
-- iOS: NFC tag reading supported; full APDU requires entitlement (future)
-- Solana: `@solana/web3.js` v1 or `@solana/kit` for transaction building
-- Mobile Wallet Adapter compatible
-
-## Getting Started
-
-### Build the card applet
-
-```bash
-cd card
-./build.sh        # Requires Java Card Development Kit (JCDK) 3.1+
-```
-
-### Install on card
-
-```bash
-cd scripts
-gp -install card/build/qnfc.cap   # GlobalPlatformPro
-```
-
-### Run the mobile app
-
-```bash
-cd mobile
-npm install
-npx expo start
-```
-
-## Security Model
-
-- Private keys are generated on-card and **never exported**
-- PIN-protected signing (PIN entered on phone, verified on-card via secure channel)
-- Secure messaging (SCP02) for all sensitive APDUs
-- Anti-hammering: PIN retry counter with exponential backoff
-- ML-DSA signing uses constant-time operations in the secure element
-- See [docs/SECURITY.md](docs/SECURITY.md)
+| Doc | What |
+|-----|------|
+| [Architecture](docs/ARCHITECTURE.md) | System design, data flow, memory budget |
+| [Research](docs/RESEARCH.md) | The 7 novel contributions, with citations |
+| [Solana integration](docs/SOLANA_INTEGRATION.md) | v0/v2 transactions, SIMD-0759 |
+| [State compatibility](docs/SOLANA_STATE_COMPATIBILITY.md) | Every Solana state, one card |
+| [Security model](docs/SECURITY.md) | Threats, mitigations, key lifecycle |
+| [Hardware](docs/HARDWARE.md) | Reference BOM, antenna, memory |
+| [Form factors](docs/HARDWARE_FORM_FACTORS.md) | Card, ring, sticker |
+| [Release guide](docs/RELEASE.md) | Ship card + app + GitHub release |
+| [Manufacturing](scripts/manufacturing/RUNBOOK.md) | 5-phase production runbook |
+| [vs Tangem](docs/comparison/TANGEM.md) | Honest head-to-head |
+| [Positioning](docs/comparison/POSITIONING.md) | Go-to-market |
+| [iOS strategy](docs/IOS_STRATEGY.md) | Entitlement path + fallbacks |
+| [APDU protocol v2](protocol/APDU_PROTOCOL_v2.md) | Full command spec |
+| [FAQ](docs/FAQ.md) | Common questions |
 
 ## Roadmap
 
-- [x] Project scaffolding & architecture
-- [x] JavaCard applet: Ed25519 + ML-DSA-44 + FN-DSA-512 hybrid PQC signing
-- [x] APDU protocol v1 + v2 (research commands)
-- [x] React Native companion app with onboarding + Android NFC + iOS NDEF stub
-- [x] `@qnfc/sdk` — npm package for third-party integration
-- [x] Provisioning + attestation backend (reference)
-- [x] Unit tests: jCardSim (card), jest (sdk/mobile/backend)
-- [x] CI pipeline: build + test + release on tag
-- [x] Threshold 2-of-2, anti-relay, split-tap ML-DSA, Q-Day registry, dynamic NDEF, v2 hybrid tx
-- [x] SCP02 secure channel, biometric gate, card attestation
-- [x] Legal: SECURITY.md (disclosure), PRIVACY.md, TERMS.md, MIT LICENSE
-- [x] Landing page + app store metadata
-- [x] Manufacturing runbook (docs/HARDWARE.md + scripts/manufacturing/RUNBOOK.md)
-- [x] Open-source hardware reference (NXP JCOP 4 / Infineon SLC38)
-- [ ] Common Criteria EAL6+ product certification (requires funded lab engagement)
-- [ ] EMVCo certification (if payment-brand use case)
-- [ ] iOS full APDU (requires Apple ISO 7816 entitlement)
+- [x] Hybrid PQC signing on-card (Ed25519 + ML-DSA-44 + FN-DSA-512)
+- [x] Threshold 2-of-2, anti-relay, split-tap ML-DSA, Q-Day registry, dynamic NDEF
+- [x] Full app + SDK + backend + CI + legal + manufacturing docs
+- [x] Universal Solana-state compatibility
+- [ ] Common Criteria EAL6+ product cert · EMVCo (if payment use case)
+- [ ] Apple ISO 7816 entitlement (full iOS APDU)
 - [ ] Third-party security audit (funded)
+
+## Community
+
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Discussions](https://github.com/semi-infiknight/qnfc/discussions) · [Issues](https://github.com/semi-infiknight/qnfc/issues)
+- Security reports: see [SECURITY.md](SECURITY.md) — please don't open public issues for vulnerabilities
 
 ## License
 
-MIT
+[MIT](LICENSE) — card applet, app, SDK, backend, all of it.
+
+---
+
+<div align="center">
+<b>Non-custodial. Your keys, your card, your risk.</b>
+</div>
