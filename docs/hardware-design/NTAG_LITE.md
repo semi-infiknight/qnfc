@@ -41,3 +41,5 @@ Any phone (reads encrypted SUN URL → payment flow)
 | Everyday spending, tap-to-pay, low cost | NTAG 424 DNA (Horqrux Lite) |
 
 Implementation: `mobile/src/ntag/Ntag424Service.ts` (EV2 auth, ReadData share, SDM config, threshold sign).
+
+See [HARDWARE_OPTIONS.md](HARDWARE_OPTIONS.md) for the full tier matrix (Full / Lite / Phone-only) and how the app picks a tier on every tap.

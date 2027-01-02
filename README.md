@@ -126,6 +126,18 @@ Threat model: [docs/SECURITY.md](docs/SECURITY.md) · Report vulnerabilities: [S
 
 ---
 
+## Hardware options — one wallet, any NFC chip
+
+| Tier | Chip | PQC signing | Price | Best for |
+|------|------|-------------|-------|----------|
+| **Full** | JCOP 4 on custom PCB | on-card (ML-DSA-44/87 + FN-DSA-512) | ~$5/unit | high value, Q-Day recovery |
+| **Lite** | NTAG 424 DNA (normal NFC chip) | phone-side, 2-of-2 threshold with card | ~$2/unit | everyday spending, tap-to-pay |
+| **Phone only** | Secure Enclave | phone-only Ed25519 | free | watch-only, no card yet |
+
+The app auto-detects the tier on every tap (`detectHardwareTier` in `@horqrux/sdk`) and adapts. Full details: [docs/hardware-design/HARDWARE_OPTIONS.md](docs/hardware-design/HARDWARE_OPTIONS.md)
+
+---
+
 ## Repo map
 
 ```
@@ -150,6 +162,7 @@ Horqrux/
 | [State compatibility](docs/SOLANA_STATE_COMPATIBILITY.md) | Every Solana state, one card |
 | [Security model](docs/SECURITY.md) | Threats, mitigations, key lifecycle |
 | [Hardware](docs/HARDWARE.md) | Reference BOM, antenna, memory |
+| [Hardware options](docs/hardware-design/HARDWARE_OPTIONS.md) | Full vs Lite (NTAG 424) vs phone-only tiers |
 | [Form factors](docs/HARDWARE_FORM_FACTORS.md) | Card, ring, sticker |
 | [Release guide](docs/RELEASE.md) | Ship card + app + GitHub release |
 | [Manufacturing](scripts/manufacturing/RUNBOOK.md) | 5-phase production runbook |

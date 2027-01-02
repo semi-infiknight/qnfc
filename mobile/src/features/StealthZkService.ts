@@ -10,6 +10,7 @@
  */
 
 import { StealthAddressService, StealthMeta } from '../features/StealthAddressService';
+import { Buffer } from 'buffer';
 import { PublicKey, TransactionMessage, VersionedTransaction, Connection } from '@solana/web3.js';
 import { HybridSignature } from '../services/ApduClient';
 
@@ -47,7 +48,7 @@ export class StealthZkService {
         { pubkey: new PublicKey(fromAddress), isSigner: true, isWritable: true },
         { pubkey: new PublicKey(stealthAddress), isSigner: false, isWritable: true },
       ],
-      data: encodeTransfer(amountLamports),
+      data: Buffer.from(encodeTransfer(amountLamports)),
     };
 
     const message = new TransactionMessage({

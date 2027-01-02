@@ -15,7 +15,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: false,
     infoPlist: {
       NFCReaderUsageDescription: 'Horqrux needs NFC to communicate with your post-quantum smart card.',
-      com.apple.developer.nfc.readersession.formats: ['TAG'],
+      'com.apple.developer.nfc.readersession.formats': ['TAG'],
     },
     bundleIdentifier: 'com.horqrux.mobile',
   },
@@ -28,7 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     techList: [['android.nfc.tech.IsoDep']],
-  },
+  } as ExpoConfig['android'],
   plugins: [
     [
       'react-native-nfc-manager',

@@ -13,7 +13,19 @@
 
 import { NfcTech } from 'react-native-nfc-manager';
 
-export const HORQRUX_AID = [0xa0, 0x00, 0x00, 0x03, 0x08, 0x51, 0x4e, 0x46, 0x43, 0x01];
+import { HORQRUX_APPLET_AID } from './hardware';
+
+export const HORQRUX_AID = HORQRUX_APPLET_AID;
+export {
+  HardwareTier,
+  HARDWARE_PROFILES,
+  HORQRUX_APPLET_AID,
+  NTAG424_AID,
+  detectHardwareTier,
+  isAppletSelectOk,
+  isNtag424,
+} from './hardware';
+export type { HardwareCapabilities, SigningMode } from './hardware';
 export const MAX_CHUNK = 240;
 
 export interface HorqruxCardInfo {

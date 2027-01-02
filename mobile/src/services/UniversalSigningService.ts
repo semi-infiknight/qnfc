@@ -12,6 +12,7 @@
  * The card always returns all signatures in one tap; the phone selects.
  */
 
+import { Buffer } from 'buffer';
 import { Connection, PublicKey, TransactionMessage, VersionedTransaction } from '@solana/web3.js';
 import { HybridSignature } from './ApduClient';
 import { SolanaStateService, SolanaState, StateRules } from './SolanaStateService';
@@ -51,7 +52,7 @@ export class UniversalSigningService {
         { pubkey: from, isSigner: true, isWritable: true },
         { pubkey: to, isSigner: false, isWritable: true },
       ],
-      data: encodeTransfer(lamports),
+      data: Buffer.from(encodeTransfer(lamports)),
     };
 
     const message = new TransactionMessage({
