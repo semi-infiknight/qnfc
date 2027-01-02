@@ -60,6 +60,12 @@ export const COMPAT_MATRIX: CompatEntry[] = [
   { name: 'Phantom', kind: 'wallet', how: 'import/export keys + same Wallet Standard surface' },
   { name: 'Solflare', kind: 'wallet', how: 'import/export keys + same Wallet Standard surface' },
   { name: 'Backpack / Ledger Live', kind: 'wallet', how: 'import/export keys; Ledger via USB transport' },
+  { name: 'Titan (swap)', kind: 'dex', how: 'Wallet Standard; raw tx signing' },
+  { name: 'Jup Lend (earn)', kind: 'lending', how: 'built-in lend action via Jup Lend API + raw tx' },
+  { name: 'DeFiCarrot', kind: 'infra', how: 'Wallet Standard; raw tx signing' },
+  { name: 'Solana Name Service (.sol)', kind: 'infra', how: 'SnsService: hashed-name resolution, no central API' },
+  { name: 'Anza Internet Capital Markets (ACE/BAM)', kind: 'infra', how: 'fast signing path + Jito bundles; DoubleZero low-latency RPC supported via flex transport config' },
+  { name: 'DoubleZero (dedicated network)', kind: 'infra', how: 'RPC endpoint selectable in flex layer for low-latency txs' },
 ];
 
 export function isUniversalProgram(programId: string): boolean {
