@@ -45,20 +45,20 @@ public class DkgCeremony {
     /** Round 1: this card generates its polynomial, returns Feldman commitment. */
     public short round1Commit(short t, short myIndex, byte[] commitOut, short off) {
         threshold = t;
-        // f_i(x) = a_0 + a_1 x + ... + a_{t-1} x^{t-1}, a_0 random = this party's contribution
         for (short j = 0; j < t; j++) {
             rng.generateData(poly[j], (short) 0, SCALAR_LEN);
         }
-        // commitment = g^{a_0} (first coefficient) — placeholder structure
-        Util.arrayCopyNonAtomic(poly[0], (short) 0, commitOut, off, SCALAR_LEN);
+        EcP256 ec = new EcP256();
+        short w = ec.mulBase(poly[0], (short) 0, SCALAR_LEN, commitOut, off);
         state = 1;
-        return SCALAR_LEN;
+        return w;
     }
 
     /** Round 2: compute share for party `targetIndex`: f_i(targetIndex). */
     public short round2Share(short targetIndex, byte[] shareOut, short off) {
-        // Horner evaluation of f_i at x=targetIndex — placeholder
-        Util.arrayCopyNonAtomic(poly[0], (short) 0, shareOut, off, SCALAR_LEN);
+        byte[] xb = new byte[SCALAR_LEN];
+        xb[0] = (byte) targetIndex;
+        ScalarField.evalPoly(poly, threshold, xb, ScalarField.ED25519_L, shareOut, off);
         return SCALAR_LEN;
     }
 
@@ -66,19 +66,56 @@ public class DkgCeremony {
     public void round3Aggregate(byte[] receivedShares, short off, short count) {
         Util.arrayFillNonAtomic(myShare, (short) 0, SCALAR_LEN, (byte) 0);
         for (short i = 0; i < count; i++) {
-            // myShare += s_i mod l — placeholder
+            ScalarField.addMod(myShare, (short) 0, receivedShares, (short) (off + i * SCALAR_LEN),
+                ScalarField.ED25519_L, myShare, (short) 0);
         }
         state = 3;
     }
 
     /** VSS verify: check share s_ij against party i's commitment. */
     public boolean verifyShare(byte[] share, short sOff, byte[] commitment, short cOff, short partyIdx) {
-        // g^{s_ij} == Π_j commitment_ij^{x^j} — real impl via EC ops
-        return true;
+        EcP256 ec = new EcP256();
+        byte[] lhs = new byte[65];
+        short lw = ec.mulBase(share, sOff, SCALAR_LEN, lhs, (short) 0);
+        byte[] rhs = new byte[65];
+        Util.arrayCopyNonAtomic(commitment, cOff, rhs, (short) 0, (short) 65);
+        byte[] xb = new byte[SCALAR_LEN];
+        xb[0] = (byte) partyIdx;
+        byte[] pow = new byte[SCALAR_LEN];
+        pow[0] = 1;
+        byte[] term = new byte[65];
+        short accLen = 0;
+        for (short j = 0; j < threshold; j++) {
+            byte[] cj = new byte[65];
+            Util.arrayCopyNonAtomic(commitment, (short) (cOff + j * 65), cj, (short) 0, (short) 65);
+            byte[] w = new byte[65];
+            short wl = ec.mul(pow, (short) 0, SCALAR_LEN, cj, (short) 0, (short) 65, w, (short) 0);
+            if (j == 0) {
+                Util.arrayCopyNonAtomic(w, (short) 0, rhs, (short) 0, wl);
+                accLen = wl;
+            } else {
+                accLen = ec.add(rhs, (short) 0, accLen, w, (short) 0, wl, term, (short) 0);
+                Util.arrayCopyNonAtomic(term, (short) 0, rhs, (short) 0, accLen);
+            }
+            ScalarField.mulMod(pow, (short) 0, xb, (short) 0, ScalarField.ED25519_L, pow, (short) 0);
+        }
+        return Util.arrayCompare(lhs, (short) 0, rhs, (short) 0, (short) Math.min(lw, accLen)) == 0;
     }
 
     public short getGroupPubkey(byte[] out, short off) {
-        // group pk = Π_i g^{a_i0} — aggregated commitments
-        return SCALAR_LEN;
+        EcP256 ec = new EcP256();
+        byte[] acc = new byte[65];
+        short accLen = 0;
+        byte[] term = new byte[65];
+        for (short i = 0; i < partyCount; i++) {
+            if (i == 0) {
+                accLen = ec.mulBase(commitments[i], (short) 0, SCALAR_LEN, acc, (short) 0);
+            } else {
+                accLen = ec.add(acc, (short) 0, accLen, commitments[i], (short) 0, (short) 65, term, (short) 0);
+                Util.arrayCopyNonAtomic(term, (short) 0, acc, (short) 0, accLen);
+            }
+        }
+        Util.arrayCopyNonAtomic(acc, (short) 0, out, off, accLen);
+        return accLen;
     }
 }

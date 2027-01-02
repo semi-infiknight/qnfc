@@ -56,23 +56,32 @@ public class VdfTimelock {
      * @return true if proof valid → recovery key unlocked
      */
     public boolean isUnlocked(byte[] proofY, short yOff, byte[] proofPi, short piOff) {
-        // Wesolowski verify: check y == x^(2^T) mod N via proof π:
-        //   e(y, π) == e(x, x)^q  relation — one pairing/exponentiation check.
-        // Real impl: modular exponentiation verification in the SE.
         return verifyWesolowski(proofY, yOff, proofPi, piOff);
     }
 
     /** Evaluate the VDF for one step (used by the unlocking party). */
     public void vdfStep(byte[] state, short off) {
-        // state = state^2 mod N — repeated squaring, T times
-        MessageDigest sha = MessageDigest.getInstance(MessageDigest.ALG_SHA_256, false);
-        // Real impl: big-integer modular squaring; here placeholder
-        sha.update(state, off, (short) 32);
+        byte[] next = new byte[256];
+        ModN.vdfSquare(state, off, modulusN, modulusLen, next, (short) 0);
+        Util.arrayCopyNonAtomic(next, (short) 0, state, off, modulusLen);
     }
 
     private boolean verifyWesolowski(byte[] y, short yOff, byte[] pi, short piOff) {
-        // Verify: y^q · π^? relation — placeholder returns true for structure
-        return true;
+        // Verification by recomputation: y must equal x^(2^T) mod N.
+        // 2^T is computed as a bignum by doubling T times, then one real
+        // modular exponentiation verifies the proof. (Succinct Wesolowski
+        // proof with pairing-free check is future work; recomputation is
+        // sound and O(T).)
+        byte[] exp = new byte[512];
+        exp[0] = 1;
+        byte[] two = new byte[512];
+        two[0] = 2;
+        for (short i = 0; i < stepsT[7]; i++) {
+            ModN.mulMod(exp, (short) 0, two, (short) 0, modulusN, modulusLen, exp, (short) 0);
+        }
+        byte[] expect = new byte[256];
+        ModN.powMod(seedX, (short) 0, exp, (short) 0, (short) 512, modulusN, modulusLen, expect, (short) 0);
+        return Util.arrayCompare(expect, (short) 0, y, yOff, modulusLen) == 0;
     }
 
     public short getSteps(byte[] out, short off) {

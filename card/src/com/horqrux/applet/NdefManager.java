@@ -46,10 +46,11 @@ public class NdefManager {
     }
 
     private void setDefaultNdef() {
-        // Default NDEF: single empty URI record placeholder
+        // Default NDEF: single URI record pointing at the Horqrux site
+        byte[] url = "https://horqrux.io".getBytes();
         JCSystem.beginTransaction();
         try {
-            ndefLen = buildUriRecord(ndefFile, (short) 0, "solana:", (short) 6);
+            ndefLen = buildUriRecord(ndefFile, (short) 0, url, (short) 0, (short) url.length);
         } finally {
             JCSystem.commitTransaction();
         }

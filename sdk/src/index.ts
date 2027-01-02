@@ -251,3 +251,18 @@ export {
   lookupProgram,
 } from './stacks';
 export type { Cluster, X402Challenge, KnownProgram } from './stacks';
+export {
+  ED25519_L,
+  MLDSA_Q,
+  mod,
+  addMod,
+  subMod,
+  mulMod,
+  invMod,
+  bytesToScalar,
+  scalarToBytes,
+  evalPolyMod,
+  lagrangeAtZero,
+  shamirSplit,
+} from './scalar';
+export type { SharePoint } from './scalar';

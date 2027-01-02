@@ -9,5 +9,6 @@ module.exports = {
   testMatch: ['**/tests/**/*.test.ts', '**/tests/**/*.test.tsx'],
   moduleNameMapper: {
     '^rpc-websockets$': '<rootDir>/node_modules/rpc-websockets/dist/index.cjs',
+    '^react-native-nfc-manager$': '<rootDir>/tests/__mocks__/react-native-nfc-manager.ts',
   },
 };

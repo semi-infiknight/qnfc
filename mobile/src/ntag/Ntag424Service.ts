@@ -135,8 +135,17 @@ export class Ntag424Service {
 }
 
 function decryptShare(enc: Uint8Array, key: Uint8Array): Uint8Array {
-  // AES-128 decrypt of the share blob — real impl via WebCrypto or SE
-  return enc; // placeholder
+  const nonce = enc.slice(0, 24);
+  const box = enc.slice(24);
+  const out = nacl.secretbox.open(box, nonce, key);
+  if (!out) throw new Error('Share decryption failed (bad key or tampered blob)');
+  return out;
+}
+
+function encryptShare(plain: Uint8Array, key: Uint8Array): Uint8Array {
+  const nonce = nacl.randomBytes(24);
+  const box = nacl.secretbox(plain, nonce, key);
+  return new Uint8Array([...nonce, ...box]);
 }
 
 function combineShares(a: Uint8Array, b: Uint8Array): Uint8Array {

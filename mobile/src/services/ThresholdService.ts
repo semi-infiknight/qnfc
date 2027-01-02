@@ -14,6 +14,7 @@
  */
 
 import nacl from 'tweetnacl';
+import { ED25519_L, bytesToScalar, scalarToBytes, addMod, mulMod, mod } from '../../../sdk/src/scalar';
 import { cardService } from './CardService';
 import { nfcService } from './NfcService';
 import { ApduClient, CLA, TransceiveFn } from './ApduClient';
@@ -22,8 +23,8 @@ const INS_THRESHOLD_SETUP = 0x80;
 const INS_THRESHOLD_BEGIN = 0x81;
 const INS_THRESHOLD_FINAL = 0x82;
 
-// Ed25519 group order l = 2^252 + 27742317777372353535851937790883648493
-const L = BigInt('7237005577332262213973186563042994240857116359379907606001950938285454250989');
+// Ed25519 group order l (from @horqrux/sdk scalar module)
+const L = ED25519_L;
 
 export class ThresholdService {
   private sPhone: Uint8Array | null = null;
@@ -168,16 +169,60 @@ function computeChallenge(R: Uint8Array, P: Uint8Array, message: Uint8Array): Ui
   return bigIntToBytes(kInt, 32);
 }
 
-/** Ed25519 point addition (compressed points). Uses tweetnacl internals. */
-function addPoints(p1: Uint8Array, p2: Uint8Array): Uint8Array {
-  // Decompress both points, add on the curve, recompress
-  // tweetnacl doesn't expose point addition directly, so we use the
-  // scalar-mult trick: P1 + P2 can't be done with scalars alone.
-  // Instead, we use the fact that for threshold signing, the card handles
-  // the point addition internally. Here we just concatenate for the card.
-  // The card does the actual R = R_card + R_phone computation.
-  // Return p1 as placeholder — card computes the real aggregate R.
-  return p1;
+const ED_P: bigint = 2n ** 255n - 19n;
+const ED_D: bigint = mod(-121665n * inv121666(), ED_P);
+function inv121666(): bigint {
+  let [a, m] = [121666n, ED_P];
+  let [x0, x1] = [0n, 1n];
+  while (a > 1n) {
+    const q = a / m;
+    [a, m] = [m, a - q * m];
+    [x0, x1] = [x1 - q * x0, x0];
+  }
+  return mod(x1, ED_P);
+}
+function powMod(b: bigint, e: bigint, m: bigint): bigint {
+  let r = 1n;
+  b = mod(b, m);
+  while (e > 0n) {
+    if (e & 1n) r = mulMod(r, b, m);
+    b = mulMod(b, b, m);
+    e >>= 1n;
+  }
+  return r;
+}
+function decompress(p: Uint8Array): [bigint, bigint] {
+  const y = bytesToScalar(p) & ((1n << 255n) - 1n);
+  const sign = (p[31] >> 7) & 1;
+  const y2 = mulMod(y, y, ED_P);
+  const u = mod(y2 - 1n, ED_P);
+  const v = mod(ED_D * y2 + 1n, ED_P);
+  let x = powMod(mulMod(u, invModLocal(v), ED_P), (ED_P + 3n) / 8n, ED_P);
+  if (mulMod(mulMod(x, x, ED_P), v, ED_P) !== mod(u, ED_P)) {
+    x = mulMod(x, powMod(2n, (ED_P - 1n) / 4n, ED_P), ED_P);
+  }
+  if (mulMod(mulMod(x, x, ED_P), v, ED_P) !== mod(u, ED_P)) throw new Error('not on curve');
+  if ((x & 1n) !== BigInt(sign)) x = ED_P - x;
+  return [x, y];
+}
+function invModLocal(a: bigint): bigint {
+  return powMod(a, ED_P - 2n, ED_P);
+}
+function compress(x: bigint, y: bigint): Uint8Array {
+  const out = scalarToBytes(y, 32);
+  out[31] |= (Number(x & 1n) << 7);
+  return out;
+}
+/** Real Ed25519 point addition: R = P1 + P2 on the Edwards curve. */
+export function addPoints(p1: Uint8Array, p2: Uint8Array): Uint8Array {
+  const [x1, y1] = decompress(p1);
+  const [x2, y2] = decompress(p2);
+  const x1x2 = mulMod(x1, x2, ED_P);
+  const y1y2 = mulMod(y1, y2, ED_P);
+  const dxxyy = mulMod(ED_D, mulMod(x1x2, y1y2, ED_P), ED_P);
+  const x3 = mulMod(mod(y1y2 - x1x2, ED_P), invModLocal(mod(1n - dxxyy, ED_P)), ED_P);
+  const y3 = mulMod(mod(y1y2 + x1x2, ED_P), invModLocal(mod(1n + dxxyy, ED_P)), ED_P);
+  return compress(x3, y3);
 }
 
 // ---- APDU helpers (local copies to avoid circular imports) ----
