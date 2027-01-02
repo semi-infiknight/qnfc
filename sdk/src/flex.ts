@@ -33,9 +33,9 @@ export type ChainId = 'solana' | string;
 export interface ChainAdapter {
   id: ChainId;
   name: string;
-  defaultScheme: SchemeId;
+  defaultScheme: SchemeId | string;
   states: string[];
-  schemeForState(state: string): SchemeId;
+  schemeForState(state: string): SchemeId | string;
 }
 
 export const CHAIN_ADAPTERS: Record<string, ChainAdapter> = {
@@ -61,7 +61,7 @@ export interface FlexOptions {
   transport?: Transport;
   chip?: StockChipId;
   chain?: ChainId;
-  scheme?: SchemeId | 'auto';
+  scheme?: SchemeId | string | 'auto';
   state?: string;
 }
 
@@ -70,7 +70,7 @@ export interface ResolvedFlex {
   chip: StockChip;
   tier: HardwareTier;
   chain: ChainAdapter;
-  scheme: SchemeId;
+  scheme: SchemeId | string;
 }
 
 export function resolveFlex(opts: FlexOptions = {}): ResolvedFlex {

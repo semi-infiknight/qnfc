@@ -76,6 +76,10 @@ export class ProvisioningService {
   }
 
   /** Get attestation pubkey for verification. */
+  currentFwHash(): string {
+    return CURRENT_FW_HASH;
+  }
+
   getAttestationPubkey(cardUid: string): string | null {
     const row = db.prepare('SELECT attestation_pubkey FROM cards WHERE uid = ?').get(cardUid) as any;
     return row?.attestation_pubkey ?? null;
@@ -100,6 +104,8 @@ export class ProvisioningService {
   }
 }
 
+const CURRENT_FW_HASH = process.env.HORQRUX_FW_HASH ?? 'sha256:horqrux-2.0.0';
+
 const app = express();
 app.use(express.json());
 const svc = new ProvisioningService();
@@ -121,6 +127,15 @@ app.get('/attestation/:uid', (req, res) => {
 app.post('/verify', (req, res) => {
   const ok = svc.verifyAttestation(req.body);
   res.json({ verified: ok });
+});
+
+app.post('/genuine', (req, res) => {
+  const { uid, attestation, fwHash, tampered } = req.body ?? {};
+  if (!uid || !attestation) return res.status(400).json({ error: 'uid + attestation required' });
+  const known = svc.getAttestationPubkey(uid) !== null;
+  const attOk = svc.verifyAttestation(attestation);
+  const fwOk = !fwHash || fwHash === svc.currentFwHash();
+  res.json({ genuine: known && attOk && fwOk && !tampered, knownCard: known, attestationOk: attOk, fwOk, tampered: !!tampered });
 });
 
 export default app;

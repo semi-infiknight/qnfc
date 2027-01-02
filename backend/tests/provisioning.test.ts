@@ -41,3 +41,17 @@ describe('ProvisioningService', () => {
     expect(ok).toBe(false);
   });
 });
+
+describe('/genuine endpoint', () => {
+  it('rejects unknown cards and accepts provisioned ones', async () => {
+    const app = (await import('../src/index')).default;
+    const request = (await import('supertest')).default;
+    const res1 = await request(app).post('/genuine').send({ uid: 'ff'.repeat(8), attestation: {} });
+    expect(res1.body.genuine).toBe(false);
+    expect(res1.body.knownCard).toBe(false);
+    const prov = await request(app).post('/provision').send({ cardUid: 'ab'.repeat(8) });
+    const res2 = await request(app).post('/genuine').send({ uid: 'ab'.repeat(8), attestation: prov.body });
+    expect(res2.body.knownCard).toBe(true);
+    expect(res2.status).toBe(200);
+  });
+});
