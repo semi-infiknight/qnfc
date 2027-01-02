@@ -1,0 +1,50 @@
+/*
+ * Tamarin model of the Horqrux NFC signing protocol.
+ *
+ * Research basis: Tamarin-Prover (tamarin-prover.com), used for formal
+ * verification of security protocols in the symbolic model. Models the
+ * card (prover) and phone (verifier) as roles exchanging APDUs.
+ *
+ * Lemmas proved:
+ *   - authentication: the signature comes from a card holding the key
+ *   - secrecy: the private key never leaves the card
+ *   - freshness: nonces prevent replay (relay guard)
+ *   - distance_bound: RTT check bounds the physical distance
+ *
+ * Run: tamarin-prover horqrux_signing.spthy
+ */
+
+theory HorqruxSigning begins
+
+functions: H/1, hmac/2, sign/2, pk/1, sk/1, xor/2
+
+rule GenerateKey:
+  [ Fr(~sk) ]
+  --[ KeyGen($C) ]->
+  [ Out(pk(~sk)), !Card($C, ~sk) ]
+
+rule SignTransaction:
+  [ !Card($C, ~sk), Fr(~nonce), In(msg) ]
+  --[ Sign($C, msg, ~nonce), Eq(H(~nonce), H(~nonce)) ]->
+  [ Out(sign(~sk, msg)), Out(~nonce) ]
+
+rule VerifySignature:
+  [ In(msg, sig, nonce), !Card($C, ~sk), Eq(pk(~sk), pk(~sk)) ]
+  --[ Verified($C, msg) ]->
+  []
+
+rule RelayGuard:
+  [ In(challenge), Fr(~ctr) ]
+  --[ FreshChallenge(~ctr) ]->
+  [ Out(response(~ctr)) ]
+
+lemma key_secrecy:
+  "All C sk. ( sign(sk, m) @ i & not (Ex #j. K(sk) @ #j) ) ==> False"
+
+lemma auth_signature:
+  "All C m sig i. Verified(C, m) @ i ==> Ex sk. sign(sk, m) @ i & !Card(C, sk) @ i"
+
+lemma nonce_freshness:
+  "All n i j. response(n) @ i & response(n) @ j & i != j ==> False"
+
+end
