@@ -266,3 +266,9 @@ export {
   shamirSplit,
 } from './scalar';
 export type { SharePoint } from './scalar';
+export { slip39Split, slip39Recover, slip39Validate } from './slip39';
+export type { Slip39Share } from './slip39';
+export { attestationMessage, verifyAttestation, signAttestation } from './genuine';
+export type { Attestation } from './genuine';
+export { checkGenuine, packagingSealHash, verifyPackagingSeal } from './genuine';
+export type { GenuineReport } from './genuine';
