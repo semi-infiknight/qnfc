@@ -1,0 +1,6 @@
+Designator,Value,Footprint,Qty,MPN,Notes
+U1,NXP JCOP 4 (J3R180) or Infineon SLC38,Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm,1,NXP J3R180 / Infineon SLE78,JavaCard 3.1+ EAL6+ secure element with NFC front-end
+C1,TUNE_SERIES (start 47pF),Capacitor_SMD:C_0402_1005Metric,1,,Series matching — tune on network analyzer
+C2,TUNE_PARALLEL (start 100pF),Capacitor_SMD:C_0402_1005Metric,1,,Parallel matching to GND
+D1,LED green 0603,LED_SMD:LED_0603_1608Metric,1,LTST-C19HE1WT,Optional tap-confirmation blink
+ANT1,4-turn PCB loop 72x42mm 0.5mm track,built-in copper,1,,,13.56 MHz, L≈3–5µH, tune C1/C2 to 50Ω Q≈20–40

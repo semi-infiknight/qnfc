@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "filename": "horqrux.kicad_pro",
+    "version": 3
+  },
+  "board": {
+    "design_settings": {
+      "defaults": { "board_outline_line_width": 0.1 },
+      "rule_severities": {}
+    }
+  },
+  "boards": [],
+  "cvpcb": { "equþ": [] },
+  "erc": { "erc_exclusions": [] },
+  "libraries": { "pinned_footprint_libs": [], "pinned_symbol_libs": [] },
+  "net_settings": { "meta": { "version": 2 } },
+  "pcbnew": { "last_paths": { "gencad": "", "idf": "", "js": "", "vrml": "", "wrl": "", "zip": "" } },
+  "schematic": { "drawing": { "default_line_thickness": 0.15 } },
+  "sheets": [ [ "", "horqrux.kicad_sch" ] ],
+  "text_variables": {}
+}
