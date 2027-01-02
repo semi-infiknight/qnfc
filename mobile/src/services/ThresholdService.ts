@@ -94,6 +94,7 @@ export class ThresholdService {
       const k = computeChallenge(aggR, combinedPubkey, messageBytes);
 
       // S_phone = r_phone + k * s_phone (mod l)
+      if (!this.sPhone) throw new Error('Threshold not set up. Call setupThreshold first.');
       const sPhoneScalar = bytesToBigInt(this.sPhone);
       const kScalar = bytesToBigInt(k);
       const sPhoneResult = (bytesToBigInt(this.rPhone) + kScalar * sPhoneScalar) % L;

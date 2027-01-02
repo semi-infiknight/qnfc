@@ -39,9 +39,11 @@ export class NfcService {
         if (!tag) throw new Error('No NFC tag detected');
 
         const transceive = async (command: Uint8Array): Promise<Uint8Array> => {
-          const response = await NfcManager.isoDepHandlerTransceive(
-            Array.from(command)
-          );
+          const response = await (
+            NfcManager as unknown as {
+              isoDepHandlerTransceive: (bytes: number[]) => Promise<number[]>;
+            }
+          ).isoDepHandlerTransceive(Array.from(command));
           return new Uint8Array(response);
         };
 

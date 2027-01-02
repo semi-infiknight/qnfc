@@ -12,7 +12,7 @@ import {
   LAMPORTS_PER_SOL,
   StakeProgram,
 } from '@solana/web3.js';
-import { HybridSignature } from './ApduClient';
+import { HybridSignature } from '../services/ApduClient';
 
 const JUPITER_API = 'https://quote-api.jup.ag/v6';
 

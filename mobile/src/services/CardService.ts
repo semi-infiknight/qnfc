@@ -8,6 +8,8 @@
 
 import { nfcService } from './NfcService';
 import { ApduClient, CardInfo, HybridSignature, TransceiveFn } from './ApduClient';
+import { hardwareService } from './HardwareService';
+import { HardwareTier } from '../../../sdk/src/hardware';
 
 export interface CardState {
   connected: boolean;
@@ -15,10 +17,19 @@ export interface CardState {
   ed25519Pubkey: Uint8Array | null;
   mlDsaPubkey: Uint8Array | null;
   pinVerified: boolean;
+  hardwareTier: HardwareTier;
 }
 
 export class CardService {
   private client: ApduClient | null = null;
+
+  get hardwareTier(): HardwareTier {
+    return hardwareService.currentTier;
+  }
+
+  async detectProfile(): Promise<HardwareTier> {
+    return hardwareService.detect();
+  }
 
   async connect(): Promise<CardInfo> {
     return nfcService.withCard(async (transceive: TransceiveFn) => {
