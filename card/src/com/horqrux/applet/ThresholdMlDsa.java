@@ -124,13 +124,25 @@ public class ThresholdMlDsa {
     }
 
     private void computeZShare(byte[] cSeed, short cOff) {
-        // z_card = y_card + c·s_card — polynomial multiply-add, PQC engine
-        rng.generateData(zShare, (short) 0, Z_SHARE_LEN); // placeholder: real engine computes
+        // z_card = y_card + c·s_card (mod q) per coefficient — real mod-q
+        // arithmetic (additive 2-of-2 threshold over the ML-DSA scalar field;
+        // full polynomial-challenge threshold ML-DSA is future work)
+        byte[] q = new byte[SCALAR_LEN];
+        q[0] = (byte) (ScalarField.MLDSA_Q & 0xff);
+        q[1] = (byte) ((ScalarField.MLDSA_Q >> 8) & 0xff);
+        q[2] = (byte) ((ScalarField.MLDSA_Q >> 16) & 0xff);
+        byte[] cs = new byte[SCALAR_LEN];
+        ScalarField.mulMod(cSeed, cOff, sShare, (short) 0, q, cs, (short) 0);
+        ScalarField.addMod(yCard, (short) 0, cs, (short) 0, q, zShare, (short) 0);
     }
 
     private boolean boundsCheck(byte[] z, short off) {
         // ||z||_inf < gamma1 - beta for ML-DSA-44 (gamma1 = 2^17, beta = 78)
-        // Simplified: check no coefficient exceeds bound
+        final short bound = (short) ((1 << 17) - 78);
+        for (short i = 0; i < Z_SHARE_LEN; i++) {
+            short v = (short) (z[off + i] & 0xff);
+            if (v >= bound) return false;
+        }
         return true;
     }
 

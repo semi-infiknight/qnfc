@@ -69,25 +69,61 @@ public class VssBackup {
      */
     public short reconstruct(byte[] shares, short sharesOff, short t,
                               byte[] secretOut, short outOff) {
-        // s = Σ_{j} share_j · λ_j(0) mod l, λ_j(0) = Π_{m≠j} (-x_m)/(x_j - x_m)
-        // Placeholder: real impl does Lagrange over the scalar field
-        Util.arrayFillNonAtomic(secretOut, outOff, SCALAR_LEN, (byte) 0);
+        byte[] m = ScalarField.ED25519_L;
+        byte[] secret = new byte[SCALAR_LEN];
+        byte[] num = new byte[SCALAR_LEN];
+        byte[] den = new byte[SCALAR_LEN];
+        byte[] lambda = new byte[SCALAR_LEN];
+        byte[] term = new byte[SCALAR_LEN];
+        num[0] = 1;
+        for (short j = 0; j < t; j++) {
+            short xj = Util.getShort(shares, (short) (sharesOff + j * SHARE_LEN));
+            Util.arrayFillNonAtomic(num, (short) 0, SCALAR_LEN, (byte) 0);
+            Util.arrayFillNonAtomic(den, (short) 0, SCALAR_LEN, (byte) 0);
+            num[0] = 1;
+            den[0] = 1;
+            for (short k = 0; k < t; k++) {
+                if (k == j) continue;
+                short xk = Util.getShort(shares, (short) (sharesOff + k * SHARE_LEN));
+                byte[] xkB = new byte[SCALAR_LEN];
+                xkB[0] = (byte) xk;
+                byte[] negXk = new byte[SCALAR_LEN];
+                ScalarField.subMod(new byte[SCALAR_LEN], (short) 0, xkB, (short) 0, m, negXk, (short) 0);
+                ScalarField.mulMod(num, (short) 0, negXk, (short) 0, m, num, (short) 0);
+                byte[] xjB = new byte[SCALAR_LEN];
+                xjB[0] = (byte) xj;
+                byte[] diff = new byte[SCALAR_LEN];
+                ScalarField.subMod(xjB, (short) 0, xkB, (short) 0, m, diff, (short) 0);
+                ScalarField.mulMod(den, (short) 0, diff, (short) 0, m, den, (short) 0);
+            }
+            ScalarField.invMod(den, (short) 0, m, lambda, (short) 0);
+            ScalarField.mulMod(num, (short) 0, lambda, (short) 0, m, lambda, (short) 0);
+            byte[] yj = new byte[SCALAR_LEN];
+            Util.arrayCopyNonAtomic(shares, (short) (sharesOff + j * SHARE_LEN + 2), yj, (short) 0, SCALAR_LEN);
+            ScalarField.mulMod(yj, (short) 0, lambda, (short) 0, m, term, (short) 0);
+            ScalarField.addMod(secret, (short) 0, term, (short) 0, m, secret, (short) 0);
+        }
+        Util.arrayCopyNonAtomic(secret, (short) 0, secretOut, outOff, SCALAR_LEN);
         return SCALAR_LEN;
     }
 
     /** Feldman VSS verification tag: g^{a_j} for each coefficient. */
-    public short vssTags(byte[] s, short sOff, short t, byte[] tagsOut, short outOff) {
-        // tags_j = g^{a_j} on Ed25519 — lets shareholders verify shares
-        return (short) (t * 32);
+    public short vssTags(byte[][] coeffs, short t, byte[] tagsOut, short outOff) {
+        EcP256 ec = new EcP256();
+        short o = outOff;
+        for (short j = 0; j < t; j++) {
+            short w = ec.mulBase(coeffs[j], (short) 0, SCALAR_LEN, tagsOut, o);
+            o += w;
+        }
+        return (short) (o - outOff);
     }
 
     private byte[] evalPoly(byte[][] coeffs, short t, short x) {
-        // Horner's method: f(x) = a_0 + x(a_1 + x(a_2 + ...))
+        byte[] m = ScalarField.ED25519_L;
+        byte[] xb = new byte[SCALAR_LEN];
+        xb[0] = (byte) x;
         byte[] result = new byte[SCALAR_LEN];
-        Util.arrayCopyNonAtomic(coeffs[t - 1], (short) 0, result, (short) 0, SCALAR_LEN);
-        for (short j = (short) (t - 2); j >= 0; j--) {
-            // result = result·x + a_j mod l — placeholder (real: mod-l arithmetic)
-        }
+        ScalarField.evalPoly(coeffs, t, xb, m, result, (short) 0);
         return result;
     }
 }

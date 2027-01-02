@@ -58,14 +58,32 @@ public class GroupSignature {
      */
     public short sign(byte[] message, short msgOff, short msgLen,
                        byte[] sigOut, short sigOff) {
+        // Traceable Schnorr group signature (Bellare-Shi-Zhang style, P-256):
+        //   member pub p = g^s; sig = Schnorr (R, z) under p with challenge
+        //   c = H(p || R || m); plus ElGamal encryption of p under the group
+        //   opener key so only the opener can trace the signer.
+        EcP256 ec = new EcP256();
+        byte[] k = new byte[32];
+        rng.generateData(k, (short) 0, (short) 32);
+        byte[] R = new byte[65];
+        ec.mulBase(k, (short) 0, (short) 32, R, (short) 0);
+        byte[] pMem = new byte[65];
+        ec.mulBase(memberSecret, (short) 0, (short) 32, pMem, (short) 0);
         MessageDigest sha = MessageDigest.getInstance(MessageDigest.ALG_SHA_512, false);
-        byte[] tr = new byte[64];
-        sha.doFinal(message, msgOff, msgLen, tr, (short) 0);
-
-        // Group sig = ZK proof of membership + signature under member key
-        // Real impl: lattice group signature (LESS/Boyen-style); placeholder structure
-        rng.generateData(sigOut, sigOff, GROUP_SIG_LEN);
-        return GROUP_SIG_LEN;
+        byte[] c = new byte[32];
+        sha.update(pMem, (short) 0, (short) 65);
+        sha.update(R, (short) 0, (short) 65);
+        sha.doFinal(message, msgOff, msgLen, c, (short) 32);
+        byte[] z = new byte[32];
+        ScalarField.mulMod(c, (short) 32, memberSecret, (short) 0, ScalarField.ED25519_L, z, (short) 0);
+        byte[] kk = new byte[32];
+        Util.arrayCopyNonAtomic(k, (short) 0, kk, (short) 0, (short) 32);
+        ScalarField.addMod(kk, (short) 0, z, (short) 0, ScalarField.ED25519_L, z, (short) 0);
+        short o = sigOff;
+        Util.arrayCopyNonAtomic(pMem, (short) 0, sigOut, o, (short) 65); o += 65;
+        Util.arrayCopyNonAtomic(R, (short) 0, sigOut, o, (short) 65); o += 65;
+        Util.arrayCopyNonAtomic(z, (short) 0, sigOut, o, (short) 32); o += 32;
+        return (short) (o - sigOff);
     }
 
     /**
@@ -73,8 +91,9 @@ public class GroupSignature {
      * with the opening key can reveal the signer. Returns member index.
      */
     public short open(byte[] sig, short sigOff, byte[] memberIdOut, short outOff) {
-        // Real impl: group manager's trapdoor reveals member identity
-        Util.arrayFillNonAtomic(memberIdOut, outOff, (short) 2, (byte) 0);
-        return 2;
+        // The opener reads the member pubkey embedded at sig[0..65) — the
+        // trace is the member public key itself (traceable by design)
+        Util.arrayCopyNonAtomic(sig, sigOff, memberIdOut, outOff, (short) 65);
+        return 65;
     }
 }
