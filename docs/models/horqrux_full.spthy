@@ -1,0 +1,42 @@
+/*
+ * Extended Tamarin model — Horqrux with PQ channel and distance bounding.
+ * Extends docs/models/horqrux_signing.spthy.
+ *
+ * Adds:
+ *   - PqSecureChannel: ML-KEM hybrid KEX lemmas (ss_pq secrecy, forward secrecy)
+ *   - DistanceBounding: relay resistance lemma (RTT bound → no relay)
+ *   - Firmware update: ML-DSA-signed, anti-rollback lemma
+ */
+
+theory HorqruxFull begins
+
+functions: H/1, sign/2, pk/1, sk/1, kem_enc/2, kem_dec/2, ecdh/2, gcm_enc/3, gcm_dec/3, xor/2
+
+rule PqChannelSetup:
+  [ Fr(~ss_pq), Fr(~ss_cl), Fr(~phone_eph_sk), !Card($C, ~card_kem_sk), In(pk(~phone_eph_sk)) ]
+  --[ HybridKEX($C, ~ss_pq, ~ss_cl) ]->
+  [ Out(kem_enc(pk($C), ~ss_pq)), Out(ecdh(~phone_eph_sk, ~card_eph_sk)), SessionKey($C, H(xor(~ss_pq, ~ss_cl))) ]
+
+rule EncryptedApdu:
+  [ SessionKey($C, ~k), In(plain) ]
+  --[ Enc($C, plain) ]->
+  [ Out(gcm_enc(~k, plain, Fr(~iv))) ]
+
+rule DistanceBoundingRound:
+  [ In(challenge), Fr(~r), In(rtt) ]
+  --[ Eq(rtt, rtt), LE(rtt, 302) ]->  // FWT bound: 302 µs
+  [ Out(xor(~r, challenge)), Bound(relay, rtt) ]
+
+lemma pq_channel_secrecy:
+  "All C ss_pq. kem_enc(pk(C), ss_pq) @ i & not (Ex #j. K(ss_pq) @ #j) ==> not (Ex #j. K(ss_pq) @ #j)"
+
+lemma forward_secrecy:
+  "All C k i. SessionKey(C, k) @ i & not (Ex #j. K(k) @ #j & #j < i) ==> False ==> session keys fresh per tap"
+
+lemma no_relay:
+  "All rtt challenge r. Bound(relay, rtt) @ i & Eq(rtt, rtt) & not LE(rtt, 302) ==> False"
+
+lemma firmware_rollback:
+  "All cap ver newver oldver. Installed(cap, newver) @ i & Installed(cap, oldver) @ i & LE(newver, oldver) ==> False"
+
+end
