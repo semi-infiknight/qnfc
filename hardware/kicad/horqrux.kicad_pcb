@@ -1,0 +1,95 @@
+(kicad_pcb (version 20241229) (generator "horqrux-hw")
+  (general
+    (thickness 0.76)
+    (legacy_teardrops no)
+  )
+  (paper "A4")
+  (layers
+    (0 "F.Cu" signal)
+    (31 "B.Cu" signal)
+    (32 "B.Adhes" user)
+    (33 "F.Adhes" user)
+    (34 "B.Paste" user)
+    (35 "F.Paste" user)
+    (36 "B.SilkS" user)
+    (37 "F.SilkS" user)
+    (38 "B.Mask" user)
+    (39 "F.Mask" user)
+    (40 "Dwgs.User" user)
+    (41 "Cmts.User" user)
+    (42 "Eco1.User" user)
+    (43 "Eco2.User" user)
+    (44 "Edge.Cuts" user)
+    (45 "Margin" user)
+    (46 "B.CrtYd" user)
+    (47 "F.CrtYd" user)
+    (48 "B.Fab" user)
+    (49 "F.Fab" user)
+  )
+  (setup
+    (pad_to_mask_clearance 0)
+    (aux_axis_origin 0 0)
+    (grid_origin 0 0)
+  )
+  (net 0 "")
+  (net 1 "ANT1")
+  (net 2 "ANT2")
+  (net 3 "GND")
+
+  ;; Card outline: ISO 7810 ID-1 = 85.60 x 53.98 mm, rounded corners r=3.18mm
+  (gr_rect (start 0 0) (end 85.6 53.98) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts"))
+
+  ;; 4-turn NFC antenna loop at 13.56 MHz, outer ~72 x 42 mm, track 0.5 mm, gap 0.5 mm
+  ;; Turn 1 (outermost)
+  (gr_rect (start 6.8 5.98) (end 78.8 47.98) (stroke (width 0.5) (type solid)) (fill no) (layer "F.Cu") (net 1))
+  ;; Turn 2
+  (gr_rect (start 7.8 6.98) (end 77.8 46.98) (stroke (width 0.5) (type solid)) (fill no) (layer "F.Cu") (net 1))
+  ;; Turn 3
+  (gr_rect (start 8.8 7.98) (end 76.8 45.98) (stroke (width 0.5) (type solid)) (fill no) (layer "F.Cu") (net 1))
+  ;; Turn 4 (innermost) — connects to matching network
+  (gr_rect (start 9.8 8.98) (end 75.8 44.98) (stroke (width 0.5) (type solid)) (fill no) (layer "F.Cu") (net 1))
+
+  ;; Antenna feed point at bottom-center, goes to matching network
+  (gr_line (start 42.8 47.98) (end 42.8 50.5) (stroke (width 0.5) (type solid)) (layer "F.Cu") (net 1))
+  (gr_line (start 43.8 46.98) (end 43.8 50.5) (stroke (width 0.5) (type solid)) (layer "F.Cu") (net 2))
+
+  ;; Matching network: C1 series (antenna → SE), C2 parallel (to GND)
+  ;; C1 = 0402 at (44.8, 50.5), C2 = 0402 at (41.5, 50.5)
+  (footprint "Capacitor_SMD:C_0402_1005Metric" (layer "F.Cu")
+    (at 44.8 50.8 0)
+    (property "Reference" "C1")
+    (property "Value" "TUNE_SERIES")
+    (pad "1" smd rect (at -0.5 0) (size 0.55 0.5) (layers "F.Cu" "F.Paste" "F.Mask") (net 1))
+    (pad "2" smd rect (at 0.5 0) (size 0.55 0.5) (layers "F.Cu" "F.Paste" "F.Mask") (net 3))
+  )
+  (footprint "Capacitor_SMD:C_0402_1005Metric" (layer "F.Cu")
+    (at 41.5 50.8 0)
+    (property "Reference" "C2")
+    (property "Value" "TUNE_PARALLEL")
+    (pad "1" smd rect (at -0.5 0) (size 0.55 0.5) (layers "F.Cu" "F.Paste" "F.Mask") (net 2))
+    (pad "2" smd rect (at 0.5 0) (size 0.55 0.5) (layers "F.Cu" "F.Paste" "F.Mask") (net 3))
+  )
+
+  ;; Secure element: NXP JCOP 4 in HVQFN-32 (5x5mm) at center-left
+  (footprint "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm" (layer "F.Cu")
+    (at 30 27 0)
+    (property "Reference" "U1")
+    (property "Value" "NXP_JCOP4_SLC38")
+    (property "Description" "JavaCard 3.1+ EAL6+ secure element, NFC contactless front-end")
+    (pad "1" smd rect (at -2.25 -2.25) (size 0.25 0.6) (layers "F.Cu" "F.Paste" "F.Mask"))
+    (pad "9" smd rect (at 0 -2.5) (size 0.6 0.25) (layers "F.Cu" "F.Paste" "F.Mask") (net 1))
+    (pad "17" smd rect (at 2.25 2.25) (size 0.25 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (net 2))
+    (pad "EP" smd rect (at 0 0) (size 3.6 3.6) (layers "F.Cu" "F.Paste" "F.Mask") (net 3))
+  )
+
+  ;; Optional status LED (tap confirmation blink)
+  (footprint "LED_SMD:LED_0603_1608Metric" (layer "F.Cu")
+    (at 60 50.5 0)
+    (property "Reference" "D1")
+    (property "Value" "LED_GREEN")
+  )
+
+  ;; Silkscreen branding
+  (gr_text "HORQRUX" (at 42.8 27 0) (layer "F.SilkS") (effects (font (size 4 4) (thickness 0.6))))
+  (gr_text "Post-Quantum NFC Card for Solana" (at 42.8 33 0) (layer "F.SilkS") (effects (font (size 1.5 1.5) (thickness 0.2))))
+)
