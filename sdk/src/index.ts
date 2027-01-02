@@ -231,3 +231,11 @@ function parseSchemes(bitmap: number): string[] {
 }
 
 export default HorqruxCard;
+export {
+  SOLANA_CHAINS,
+  WALLET_STANDARD_FEATURES,
+  COMPAT_MATRIX,
+  walletStandardDescriptor,
+  isUniversalProgram,
+} from './ecosystem';
+export type { WalletStandardDescriptor, CompatEntry } from './ecosystem';

@@ -100,6 +100,10 @@ export class DappSessionService {
     return [...this.pending.values()].filter((r) => r.expiresAt > Date.now());
   }
 
+  async requestAction(sessionId: string, method: string, action: SolanaActionRequest, messageBytes?: Uint8Array): Promise<PendingRequest> {
+    return this.enqueue(sessionId, method, action, messageBytes);
+  }
+
   async signMessage(sessionId: string, message: Uint8Array): Promise<Uint8Array> {
     const req = await this.enqueue(sessionId, 'signMessage', buildActionRequest(ActionKind.SignMessage, { bytes: message.length }));
     await this.awaitApproval(req);
