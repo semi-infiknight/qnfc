@@ -14,6 +14,8 @@ Welcome to the Horqrux docs — the repo doubles as the project brand page.
 - [Research contributions](RESEARCH.md) — 7 novel features with citations
 - [Solana integration](SOLANA_INTEGRATION.md) — v0/v2 txs, SIMD-0759
 - [Solana state compatibility](SOLANA_STATE_COMPATIBILITY.md) — every network state
+- [Flexibility](FLEXIBILITY.md) — transport / chip / chain / scheme axes
+- [Stock chips](hardware-design/STOCK_CHIPS.md) — full NFC chip matrix
 - [Security model](SECURITY.md) — threat model & key lifecycle
 
 ## Hardware

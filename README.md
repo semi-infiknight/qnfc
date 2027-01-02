@@ -161,6 +161,8 @@ Horqrux/
 | [Research](docs/RESEARCH.md) | The 7 novel contributions, with citations |
 | [Solana integration](docs/SOLANA_INTEGRATION.md) | v0/v2 transactions, SIMD-0759 |
 | [State compatibility](docs/SOLANA_STATE_COMPATIBILITY.md) | Every Solana state, one card |
+| [Flexibility](docs/FLEXIBILITY.md) | Transport, chip, chain, scheme — all swappable |
+| [Stock chips](docs/hardware-design/STOCK_CHIPS.md) | Every common NFC chip supported |
 | [Security model](docs/SECURITY.md) | Threats, mitigations, key lifecycle |
 | [Hardware](docs/HARDWARE.md) | Reference BOM, antenna, memory |
 | [Hardware options](docs/hardware-design/HARDWARE_OPTIONS.md) | Full vs Lite (NTAG 424) vs phone-only tiers |

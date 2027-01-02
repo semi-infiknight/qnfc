@@ -28,6 +28,15 @@ export {
   isNtag424,
 } from './hardware';
 export type { HardwareCapabilities, SigningMode, StockChip, StockChipId } from './hardware';
+export {
+  Transport,
+  SchemeId,
+  CHAIN_ADAPTERS,
+  registerChainAdapter,
+  resolveFlex,
+  availableTransports,
+} from './flex';
+export type { ChainAdapter, ChainId, FlexOptions, ResolvedFlex } from './flex';
 export const MAX_CHUNK = 240;
 
 export interface HorqruxCardInfo {
