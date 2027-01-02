@@ -7,17 +7,24 @@
 
 import { nfcService } from './NfcService';
 import {
-  detectHardwareTier,
+  detectStockChip,
   HARDWARE_PROFILES,
+  STOCK_CHIPS,
   HardwareTier,
   HardwareCapabilities,
+  StockChip,
 } from '../../../sdk/src/hardware';
 
 export class HardwareService {
   private tier: HardwareTier = HardwareTier.PHONE_ONLY;
+  private chip: StockChip = STOCK_CHIPS['unknown'];
 
   get currentTier(): HardwareTier {
     return this.tier;
+  }
+
+  get currentChip(): StockChip {
+    return this.chip;
   }
 
   get capabilities(): HardwareCapabilities {
@@ -25,8 +32,15 @@ export class HardwareService {
   }
 
   async detect(): Promise<HardwareTier> {
-    this.tier = await nfcService.withCard((transceive) => detectHardwareTier(transceive));
+    this.chip = await nfcService.withCard((transceive) => detectStockChip(transceive));
+    this.tier = this.chip.tier;
     return this.tier;
+  }
+
+  selectChip(chipId: keyof typeof STOCK_CHIPS): StockChip {
+    this.chip = STOCK_CHIPS[chipId];
+    this.tier = this.chip.tier;
+    return this.chip;
   }
 }
 

@@ -19,13 +19,15 @@ export const HORQRUX_AID = HORQRUX_APPLET_AID;
 export {
   HardwareTier,
   HARDWARE_PROFILES,
+  STOCK_CHIPS,
   HORQRUX_APPLET_AID,
   NTAG424_AID,
   detectHardwareTier,
+  detectStockChip,
   isAppletSelectOk,
   isNtag424,
 } from './hardware';
-export type { HardwareCapabilities, SigningMode } from './hardware';
+export type { HardwareCapabilities, SigningMode, StockChip, StockChipId } from './hardware';
 export const MAX_CHUNK = 240;
 
 export interface HorqruxCardInfo {

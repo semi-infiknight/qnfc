@@ -128,13 +128,14 @@ Threat model: [docs/SECURITY.md](docs/SECURITY.md) · Report vulnerabilities: [S
 
 ## Hardware options — one wallet, any NFC chip
 
-| Tier | Chip | PQC signing | Price | Best for |
-|------|------|-------------|-------|----------|
-| **Full** | JCOP 4 on custom PCB | on-card (ML-DSA-44/87 + FN-DSA-512) | ~$5/unit | high value, Q-Day recovery |
-| **Lite** | NTAG 424 DNA (normal NFC chip) | phone-side, 2-of-2 threshold with card | ~$2/unit | everyday spending, tap-to-pay |
+| Tier | Chips | PQC signing | Price | Best for |
+|------|-------|-------------|-------|----------|
+| **Full** | JCOP 4 PCB, JCOP 4 bare, SLE 78, SmartCafe | on-card (ML-DSA-44/87 + FN-DSA-512) | ~$5/unit | high value, Q-Day recovery |
+| **Secure module** | SE050/051/052, STSAFE-A110, OPTIGA Trust M | SE-assisted (Ed25519 in SE, ML-DSA phone-side) | ~$3.50/unit | certified SE, no custom PCB |
+| **Lite** | NTAG 424 DNA, DESFire EV3, MIFARE Plus, NTAG 21x, ST25DV | phone-side, 2-of-2 threshold with card | ~$2/unit | everyday spending, tap-to-pay |
 | **Phone only** | Secure Enclave | phone-only Ed25519 | free | watch-only, no card yet |
 
-The app auto-detects the tier on every tap (`detectHardwareTier` in `@horqrux/sdk`) and adapts. Full details: [docs/hardware-design/HARDWARE_OPTIONS.md](docs/hardware-design/HARDWARE_OPTIONS.md)
+The app auto-detects the chip on every tap (`detectStockChip` in `@horqrux/sdk`) and adapts; any stock chip can also be picked manually. Full details: [docs/hardware-design/HARDWARE_OPTIONS.md](docs/hardware-design/HARDWARE_OPTIONS.md) · [docs/hardware-design/STOCK_CHIPS.md](docs/hardware-design/STOCK_CHIPS.md)
 
 ---
 

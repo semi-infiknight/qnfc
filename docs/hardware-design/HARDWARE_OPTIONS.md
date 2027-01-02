@@ -48,13 +48,20 @@ The wallet key is Shamir/VSS-split (`BackupManager` + `VssBackup` on Full,
 tier and restoring on another keeps the **same Solana address** — you are
 never locked into the first chip you bought.
 
-## Roadmap tier: secure module (SE050/SE051)
+## Secure module tier (SE050/SE051, STSAFE, OPTIGA)
 
-A middle tier on an NXP SE050/SE051 module (EAL6+/CC certified, fixed
-applets, no JavaCard programmability) is documented as the upgrade path
+A middle tier on a certified secure module (EAL5+/EAL6+, fixed applets, no
+JavaCard programmability): Ed25519 runs in the SE, ML-DSA runs phone-side
+gated by an SE-held key share (`se-assisted`). This is the upgrade path
 between Lite and Full for users who want certification without the custom
-PCB. Detection for this tier is a `SELECT` on the SE050 applet AIDs and is
-slated for SDK v2.1.
+PCB.
+
+## Every stock chip
+
+See [STOCK_CHIPS.md](STOCK_CHIPS.md) — the full market matrix (JCOP 4, SLE 78,
+SmartCafe, SE050, STSAFE-A110, OPTIGA Trust M, NTAG 424 DNA, DESFire EV3,
+MIFARE Plus, NTAG 21x, ST25DV), the auto-detection rules, and how to switch
+chips without changing wallets.
 
 ## Files
 
