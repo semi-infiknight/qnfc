@@ -1,6 +1,6 @@
 {
   "name": "@horqrux/cli",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Horqrux CLI — provision, flash, sign, and verify Horqrux cards from the terminal",
   "bin": { "horqrux": "dist/index.js" },
   "scripts": {

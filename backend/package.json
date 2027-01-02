@@ -1,6 +1,6 @@
 {
   "name": "@horqrux/provisioning-backend",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Horqrux factory provisioning + attestation backend (reference implementation)",
   "main": "dist/index.js",
   "scripts": {

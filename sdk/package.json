@@ -1,6 +1,6 @@
 {
   "name": "@horqrux/sdk",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Horqrux SDK — integrate Solana post-quantum NFC card signing into any app (Tangem-SDK equivalent)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
