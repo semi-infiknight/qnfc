@@ -1,0 +1,81 @@
+% Horqrux: a post-quantum NFC smart card for Solana
+% Whitepaper v1.0 — 2027
+\documentclass[11pt,twocolumn]{article}
+\usepackage{amsmath,amssymb,graphicx,hyperref,xcolor,listings}
+\title{\textbf{Horqrux}: A Post-Quantum NFC Smart Card for Solana}
+\author{Horqrux contributors \\ \texttt{https://github.com/semi-infiknight/horqrux}}
+\date{January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present Horqrux, an open-source NFC smart card that signs Solana
+transactions with hybrid classical and post-quantum signatures computed
+entirely inside an EAL6+ secure element. The card supports Ed25519,
+ML-DSA-44 (FIPS 204), and FN-DSA-512 (Falcon), produces valid transactions
+in every state of Solana (legacy, v1, v2/SIMD-0759, 8--12KB, and the SIMD-0782
+Q-Day cutover), defends against relay attacks with Brands--Chaum distance
+bounding, and is field-updatable via ML-DSA-87-signed firmware. We describe
+the architecture, the seven research contributions, and the security model.
+\end{abstract}
+
+\section{Introduction}
+Solana activates post-quantum signatures on mainnet in February 2027
+(SIMD-0759). Existing NFC card wallets hold only Ed25519 keys in
+non-updatable firmware and cannot participate. Horqrux closes this gap with
+a card that is quantum-ready from day one and updatable over NFC.
+
+\section{Architecture}
+The card runs a JavaCard applet (AID \texttt{A000000308 48524358 01}) on a
+secure element (NXP JCOP 4 / Infineon SLC38). A phone app streams Solana
+transaction messages over ISO-DEP in $\leq$240-byte APDUs; the card signs
+inside the SE and returns Ed25519 (64B), ML-DSA-44 (2,420B), and FN-DSA-512
+(666B) signatures in one tap.
+
+\section{Research contributions}
+\begin{enumerate}
+\item \textbf{Hybrid PQC signing on-card}: Ed25519 + ML-DSA-44 + FN-DSA-512.
+\item \textbf{Threshold 2-of-2} (card+phone additive key split), for both
+  Ed25519 and ML-DSA (ePrint 2025/675 direction, identifiable aborts).
+\item \textbf{Anti-relay}: FWT distance bounding plus Brands--Chaum
+  cryptographic distance bounding over APDU.
+\item \textbf{Split-tap ML-DSA}: PQC signing split across NFC taps with EEPROM
+  state persistence, scheduled by harvested energy.
+\item \textbf{Q-Day readiness}: SIMD-0782 pq-key-registry registration and
+  v2 hybrid typed transactions (scheme 0x00 + 0x01).
+\item \textbf{Updatable PQ firmware}: ML-DSA-87-signed CAP updates over NFC
+  with anti-rollback.
+\item \textbf{Privacy}: stealth addresses (ERC-5564 style), zk-ML-DSA signer
+  proofs, PQ anonymous credentials, private balance proofs, NDEF steganography.
+\end{enumerate}
+
+\section{Security model}
+Threat model covers key extraction (EAL6+ SE), relay (distance bounding),
+malicious host (threshold + duress PIN), side channels (masked NTT),
+replay (monotonic nonce), and Q-Day (registry + hybrid txs). A Tamarin model
+(docs/models) formalizes secrecy, authentication, and freshness. STRIDE
+attack trees in docs/STRIDE.md.
+
+\section{Compatibility}
+Horqrux detects the Solana network state at runtime and emits the correct
+transaction format for each: legacy/v1 (Ed25519), v2 PQC (ML-DSA-44),
+8/12KB, and Q-Day recovery (scheme 0xFE). See docs/SOLANA\_STATE\_COMPATIBILITY.md.
+
+\section{Conclusion}
+Horqrux is the first open-source NFC card that is simultaneously
+Solana-native, post-quantum on-card, relay-resistant, threshold-capable,
+and field-updatable.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{9}
+\bibitem{fips204} NIST FIPS 204 (ML-DSA), 2024.
+\bibitem{fips203} NIST FIPS 203 (ML-KEM), 2024.
+\bibitem{simd759} Solana SIMD-0759, Typed Transaction Signers, 2026.
+\bibitem{simd782} Solana SIMD-0782, Q-Day Cutover, 2026.
+\bibitem{brands} Brands \& Chaum, Distance-Bounding Protocols, EUROCRYPT 1993.
+\bibitem{ep675} Celi et al., Efficient Threshold ML-DSA, ePrint 2025/675.
+\bibitem{sp800208} NIST SP 800-208, Hash-Based Signatures, 2024.
+\end{thebibliography}
+
+\end{document}
