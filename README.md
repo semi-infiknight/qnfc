@@ -167,6 +167,7 @@ Horqrux/
 | [Universal compatibility](docs/UNIVERSAL_COMPAT.md) | Wallet Standard + deep links — works with every dApp and wallet |
 | [New stacks](docs/NEW_STACKS.md) | x402 payments, explorers, all contracts, ZK/Token-2022/Jito |
 | [Unruggable roadmap](docs/UNRUGGABLE_ROADMAP.md) | Clear signing, SNS, Jup Lend, privacy, ICM alignment |
+| [Solana Seeker](docs/SEEKER.md) | MWA signer + Seed Vault pairing on the Seeker phone |
 | [Security model](docs/SECURITY.md) | Threats, mitigations, key lifecycle |
 | [Hardware](docs/HARDWARE.md) | Reference BOM, antenna, memory |
 | [Hardware options](docs/hardware-design/HARDWARE_OPTIONS.md) | Full vs Lite (NTAG 424) vs phone-only tiers |
