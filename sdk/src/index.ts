@@ -272,3 +272,5 @@ export { attestationMessage, verifyAttestation, signAttestation } from './genuin
 export type { Attestation } from './genuine';
 export { checkGenuine, packagingSealHash, verifyPackagingSeal } from './genuine';
 export type { GenuineReport } from './genuine';
+export { batchCoefficients, batchVerify, StreamingVerify } from './pqbatch';
+export type { BatchItem, StreamFrame } from './pqbatch';

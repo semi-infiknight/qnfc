@@ -38,3 +38,6 @@ All research contributions across 11 waves, with papers. `main` @ v2.0.0.
 ## What is NOT in code (needs hardware/funding)
 Physical bring-up on JCOP 4, funded security audit, EAL6+/EMVCo product cert,
 Apple ISO 7816 entitlement, manufacturing PO. See README roadmap.
+
+## Wave 12 — beyond the papers (streaming PQ verify, batch scheduler)
+See [FRONTIER_WAVE12.md](FRONTIER_WAVE12.md): streaming chunk-wise PQC verification over NFC (early abort), batch-verify coefficient scheduler, Quantumglow watch. Citations: eprint 2026/2222, eprint 2026/3543, Sensors 2026 NFC-PQ bottleneck study.
