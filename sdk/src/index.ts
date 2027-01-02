@@ -239,3 +239,15 @@ export {
   isUniversalProgram,
 } from './ecosystem';
 export type { WalletStandardDescriptor, CompatEntry } from './ecosystem';
+export {
+  EXPLORERS,
+  KNOWN_PROGRAMS,
+  SUPPORTED_STACKS,
+  explorerTxUrl,
+  explorerAddressUrl,
+  isX402Response,
+  parseX402Challenge,
+  encodeX402Payment,
+  lookupProgram,
+} from './stacks';
+export type { Cluster, X402Challenge, KnownProgram } from './stacks';
