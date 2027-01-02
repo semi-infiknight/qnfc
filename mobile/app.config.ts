@@ -4,7 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Horqrux',
   slug: 'horqrux',
-  version: '1.0.0',
+  version: '2.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   backgroundColor: '#0a0a0f',
