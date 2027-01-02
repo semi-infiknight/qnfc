@@ -1,8 +1,10 @@
 import {
   HardwareTier,
   HARDWARE_PROFILES,
+  STOCK_CHIPS,
   HORQRUX_APPLET_AID,
   detectHardwareTier,
+  detectStockChip,
   isAppletSelectOk,
   isNtag424,
 } from '../src/hardware';
@@ -50,6 +52,53 @@ describe('classifiers', () => {
   it('isNtag424', () => {
     expect(isNtag424(new Uint8Array([0x04, 0x00, 0x91, 0xaf]))).toBe(true);
     expect(isNtag424(new Uint8Array([0x90, 0x00]))).toBe(false);
+  });
+});
+
+describe('detectStockChip', () => {
+  it('identifies DESFire EV3 by GetVersion productType 0x01', async () => {
+    const t = async (cmd: Uint8Array) =>
+      cmd[1] === 0xa4 ? new Uint8Array([0x6a, 0x82]) : new Uint8Array([0x04, 0x01, 0x01, 0x03, 0x91, 0xaf]);
+    await expect(detectStockChip(t)).resolves.toMatchObject({ id: 'desfire-ev3', tier: HardwareTier.LITE });
+  });
+
+  it('identifies NTAG family by GetVersion productType 0x00', async () => {
+    const t = async (cmd: Uint8Array) =>
+      cmd[1] === 0xa4 ? new Uint8Array([0x6a, 0x82]) : new Uint8Array([0x04, 0x00, 0x01, 0x91, 0xaf]);
+    await expect(detectStockChip(t)).resolves.toMatchObject({ id: 'ntag424dna' });
+  });
+
+  it('identifies the Horqrux applet before any GetVersion probe', async () => {
+    const t = async () => new Uint8Array([0x90, 0x00]);
+    await expect(detectStockChip(t)).resolves.toMatchObject({ id: 'horqrux-full', tier: HardwareTier.FULL });
+  });
+
+  it('returns unknown (phone-only) when nothing answers', async () => {
+    const t = async () => new Uint8Array([0x6a, 0x82]);
+    await expect(detectStockChip(t)).resolves.toMatchObject({ id: 'unknown', tier: HardwareTier.PHONE_ONLY });
+  });
+});
+
+describe('STOCK_CHIPS registry', () => {
+  it('covers the major stock NFC chips', () => {
+    const ids = Object.keys(STOCK_CHIPS);
+    for (const expected of ['jcop4', 'sle78', 'smartcafe', 'se050', 'stsafe-a110', 'optiga-trust-m', 'ntag424dna', 'desfire-ev3', 'mifare-plus', 'ntag21x', 'st25dv']) {
+      expect(ids).toContain(expected);
+    }
+  });
+
+  it('every chip maps to a valid tier and has full capabilities', () => {
+    for (const chip of Object.values(STOCK_CHIPS)) {
+      expect(Object.values(HardwareTier)).toContain(chip.tier);
+      expect(chip.signingMode).toBeTruthy();
+      expect(chip.vendor).toBeTruthy();
+    }
+  });
+
+  it('only Full-tier chips do PQC on-card', () => {
+    for (const chip of Object.values(STOCK_CHIPS)) {
+      expect(chip.onCardPqc).toBe(chip.tier === HardwareTier.FULL);
+    }
   });
 });
 

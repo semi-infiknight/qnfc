@@ -38,5 +38,24 @@ describe('HardwareService tier detection', () => {
   it('exposes a profile for every tier', () => {
     expect(HARDWARE_PROFILES[HardwareTier.FULL].label).toBe('Horqrux Full');
     expect(HARDWARE_PROFILES[HardwareTier.LITE].chip).toContain('NTAG 424');
+    expect(HARDWARE_PROFILES[HardwareTier.SECURE_MODULE].signingMode).toBe('se-assisted');
+  });
+
+  it('detects DESFire EV3 as a Lite chip', async () => {
+    withCard.mockImplementation(async (fn: (t: (cmd: Uint8Array) => Promise<Uint8Array>) => Promise<unknown>) =>
+      fn(async (cmd: Uint8Array) =>
+        cmd[1] === 0xa4 ? new Uint8Array([0x6a, 0x82]) : new Uint8Array([0x04, 0x01, 0x91, 0xaf])
+      )
+    );
+    await hardwareService.detect();
+    expect(hardwareService.currentChip.id).toBe('desfire-ev3');
+    expect(hardwareService.currentTier).toBe(HardwareTier.LITE);
+  });
+
+  it('supports manual chip selection for non-probing chips (SE050)', () => {
+    const chip = hardwareService.selectChip('se050');
+    expect(chip.id).toBe('se050');
+    expect(hardwareService.currentTier).toBe(HardwareTier.SECURE_MODULE);
+    expect(hardwareService.capabilities.signingMode).toBe('se-assisted');
   });
 });
