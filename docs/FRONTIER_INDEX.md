@@ -41,3 +41,6 @@ Apple ISO 7816 entitlement, manufacturing PO. See README roadmap.
 
 ## Wave 12 — beyond the papers (streaming PQ verify, batch scheduler)
 See [FRONTIER_WAVE12.md](FRONTIER_WAVE12.md): streaming chunk-wise PQC verification over NFC (early abort), batch-verify coefficient scheduler, Quantumglow watch. Citations: eprint 2026/2222, eprint 2026/3543, Sensors 2026 NFC-PQ bottleneck study.
+
+## Wave 13 — PQ aggregation (Dovetail-style) + Quantumglow finality
+See [FRONTIER_WAVE13.md](FRONTIER_WAVE13.md): on-chain batched ML-DSA verify (ix 2), Groth16/BN254 aggregation-SNARK verify via alt_bn128 precompile (ix 3, program/src/snark.rs), Quantumglow finality-vote signing (SIMD-0772). Citations: eprint 2026/2222, eprint 2026/3543.

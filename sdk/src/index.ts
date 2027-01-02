@@ -274,3 +274,5 @@ export { checkGenuine, packagingSealHash, verifyPackagingSeal } from './genuine'
 export type { GenuineReport } from './genuine';
 export { batchCoefficients, batchVerify, StreamingVerify } from './pqbatch';
 export type { BatchItem, StreamFrame } from './pqbatch';
+export { encodeBatchInstruction, encodeSnarkInstruction, aggregateBatch, aggregateInputHash } from './aggregate';
+export type { AggregatedProof } from './aggregate';
