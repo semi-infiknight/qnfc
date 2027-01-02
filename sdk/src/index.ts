@@ -37,6 +37,8 @@ export {
   availableTransports,
 } from './flex';
 export type { ChainAdapter, ChainId, FlexOptions, ResolvedFlex } from './flex';
+export { ActionKind, ACTION_CATALOG, buildActionRequest, ALL_ACTION_KINDS } from './actions';
+export type { SolanaActionRequest, SignMode } from './actions';
 export const MAX_CHUNK = 240;
 
 export interface HorqruxCardInfo {

@@ -163,6 +163,7 @@ Horqrux/
 | [State compatibility](docs/SOLANA_STATE_COMPATIBILITY.md) | Every Solana state, one card |
 | [Flexibility](docs/FLEXIBILITY.md) | Transport, chip, chain, scheme — all swappable |
 | [Stock chips](docs/hardware-design/STOCK_CHIPS.md) | Every common NFC chip supported |
+| [Solana actions](docs/SOLANA_ACTIONS.md) | Swaps, staking, NFTs, dApp sessions from the card |
 | [Security model](docs/SECURITY.md) | Threats, mitigations, key lifecycle |
 | [Hardware](docs/HARDWARE.md) | Reference BOM, antenna, memory |
 | [Hardware options](docs/hardware-design/HARDWARE_OPTIONS.md) | Full vs Lite (NTAG 424) vs phone-only tiers |
