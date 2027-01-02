@@ -1,0 +1,21 @@
+{
+  "name": "@horqrux/cli",
+  "version": "1.0.0",
+  "description": "Horqrux CLI — provision, flash, sign, and verify Horqrux cards from the terminal",
+  "bin": { "horqrux": "dist/index.js" },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs --dts",
+    "dev": "ts-node src/index.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.0.0",
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.2",
+    "ts-node": "^10.9.2"
+  }
+}
